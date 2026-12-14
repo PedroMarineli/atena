@@ -80,3 +80,8 @@ class SaleFlowTests(TestCase):
     def test_sale_item_subtotal(self):
         item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=3, price=29.99)
         self.assertEqual(item.subtotal, 3 * 29.99)
+
+    def test_sale_drawer_renders(self):
+        response = self.client.get(reverse('sale_drawer', args=[self.sale.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'sales/partials/sale_drawer.html')

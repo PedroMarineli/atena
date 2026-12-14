@@ -3,13 +3,13 @@ from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Sum, Count, F
+from django.db.models import Sum, Count, F, Q
 from django.db.models.functions import TruncDay, TruncMonth
 from django.utils import timezone
 from django.urls import reverse_lazy, reverse
-from sales.models import Sale, SaleItem
+from sales.models import Sale, SaleItem, Customer
 from finance.models import Transaction
-from inventory.models import Product
+from inventory.models import Product, Service
 from .forms import CustomUserCreationForm, CustomUserChangeForm, OrganizationForm
 from .models import User, Organization
 import datetime
@@ -63,18 +63,71 @@ def index(request):
         total_value=Sum(F('price') * F('stock'))
     )['total_value'] or 0
 
+    # Vencidos (status PENDING com vencimento anterior a hoje)
+    overdue_qs = Transaction.objects.filter(status='PENDING', due_date__lt=today)
+    overdue_count = overdue_qs.count()
+    overdue_amount = overdue_qs.aggregate(Sum('amount'))['amount__sum'] or 0
+
+    # Filas operacionais para listagem de alta densidade na tela principal
+    recent_sales = Sale.objects.select_related('customer', 'seller').prefetch_related('items').order_by('-created_at')[:30]
+    financial_queue = Transaction.objects.select_related('sale', 'sale__customer').order_by('status', 'due_date')[:30]
+    critical_products = Product.objects.select_related('category', 'supplier').filter(
+        stock__lte=F('min_stock')
+    ).order_by('stock', 'name')[:30]
+
     context = {
+        'today': today,
         'sales_today_amount': sales_today_amount,
+        'sales_today_count': sales_today_count,
         'pending_orders_count': pending_orders_count,
         'cash_flow': cash_flow,
         'low_stock_count': low_stock_count,
         'average_ticket': average_ticket,
         'receivables': receivables,
         'payables': payables,
+        'overdue_count': overdue_count,
+        'overdue_amount': overdue_amount,
         'stock_value': stock_value,
+        'sales': recent_sales,
+        'transactions': financial_queue,
+        'critical_products': critical_products,
     }
     
     return render(request, 'dashboard/index.html', context)
+
+
+@login_required
+def global_search(request):
+    query = (request.GET.get('q') or '').strip()
+    today = timezone.now().date()
+    results = {
+        'query': query,
+        'today': today,
+        'sales': [],
+        'customers': [],
+        'products': [],
+        'transactions': [],
+    }
+
+    if query:
+        clean_num = query.lstrip('#').strip()
+        sale_filter = Q(customer__name__icontains=query) | Q(customer__document__icontains=query)
+        if clean_num.isdigit():
+            sale_filter |= Q(id=int(clean_num))
+
+        results['sales'] = Sale.objects.select_related('customer').filter(sale_filter).order_by('-created_at')[:6]
+        results['customers'] = Customer.objects.filter(
+            Q(name__icontains=query) | Q(document__icontains=query) | Q(email__icontains=query)
+        ).order_by('name')[:5]
+        results['products'] = Product.objects.select_related('category').filter(
+            Q(name__icontains=query) | Q(sku__icontains=query)
+        ).order_by('name')[:6]
+        if is_admin(request.user):
+            results['transactions'] = Transaction.objects.filter(
+                Q(description__icontains=query)
+            ).order_by('-due_date')[:5]
+
+    return render(request, 'partials/cmd_results.html', results)
 
 @login_required
 def dashboard_charts_data(request):

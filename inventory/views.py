@@ -73,8 +73,27 @@ def supplier_delete(request, pk):
 
 @login_required
 def item_list(request):
-    context = {'products': Product.objects.select_related('category', 'supplier').all()}
-    context['page_title'] = 'Produtos'
+    products = Product.objects.select_related('category', 'supplier').order_by('name')
+    q = (request.GET.get('q') or '').strip()
+    stock_filter = (request.GET.get('stock') or '').strip()
+
+    if q:
+        products = products.filter(
+            models.Q(name__icontains=q) | models.Q(sku__icontains=q) | models.Q(category__name__icontains=q)
+        )
+    if stock_filter == 'low':
+        products = products.filter(stock__lte=models.F('min_stock'))
+
+    context = {
+        'products': products,
+        'page_title': 'Produtos',
+        'current_q': q,
+        'current_stock': stock_filter,
+        'low_count': Product.objects.filter(stock__lte=models.F('min_stock')).count(),
+        'total_count': Product.objects.count(),
+    }
+    if request.htmx and request.headers.get('HX-Target') == 'item-table-body':
+        return render(request, 'inventory/partials/product_list_rows.html', context)
     return render(request, 'inventory/product_list.html', context)
 
 @login_required

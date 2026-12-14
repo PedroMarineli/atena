@@ -1,79 +1,109 @@
 {% extends 'base.html' %}
 
-{% block breadcrumb %}Vendas & Pedidos{% endblock %}
+{% block title %}Pedidos de venda | Atena ERP{% endblock %}
+{% block breadcrumb %}Pedidos de venda{% endblock %}
 
 {% block content %}
-<div x-data="{ open: false }" class="space-y-6">
-    <!-- Header Toolbar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div x-data="{ status: '{{ current_status|default:'' }}' }" class="space-y-4">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Vendas & Pedidos</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Gerencie orçamentos, pedidos de venda e faturamento</p>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Pedidos de venda</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Faturamento, baixa de estoque e emissão de comprovantes. Clique em qualquer linha para operar na gaveta lateral.</p>
         </div>
-        <div>
-            <button hx-get="{% url 'sale_create' %}" 
-                    hx-target="#modal-content" 
-                    @click="open = true" 
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Nova Venda</span>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'customer_list' %}"
+               class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#E2E8F0] bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Clientes</span>
+            </a>
+            <button type="button"
+                    hx-get="{% url 'sale_create' %}"
+                    hx-target="#global-drawer-body"
+                    onclick="window.openErpDrawer()"
+                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Novo pedido</span>
             </button>
         </div>
     </div>
 
-    <!-- Table Container -->
-    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-soft overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+    <!-- High-Density Table Container with Inline Filters -->
+    <div class="bg-white border border-[#E2E8F0] rounded-md overflow-hidden">
+        <!-- Inline Filter Toolbar -->
+        <form id="sales-filter-form"
+              hx-get="{% url 'sale_list' %}"
+              hx-target="#sale-table-body"
+              hx-trigger="input changed delay:200ms from:#sale-search-q, change"
+              class="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+
+            <!-- Status Quick Filters -->
+            <div class="flex items-center gap-1 overflow-x-auto">
+                <input type="hidden" name="status" :value="status">
+                <button type="button"
+                        @click="status = ''; $nextTick(() => htmx.trigger('#sales-filter-form', 'change'))"
+                        :class="status === '' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Todos</span>
+                    {% if counts %}<span class="font-mono text-[11px] opacity-75 tabular-nums">{{ counts.all }}</span>{% endif %}
+                </button>
+                <button type="button"
+                        @click="status = 'PENDING'; $nextTick(() => htmx.trigger('#sales-filter-form', 'change'))"
+                        :class="status === 'PENDING' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                    <span>Pendentes</span>
+                    {% if counts %}<span class="font-mono text-[11px] opacity-75 tabular-nums">{{ counts.pending }}</span>{% endif %}
+                </button>
+                <button type="button"
+                        @click="status = 'COMPLETED'; $nextTick(() => htmx.trigger('#sales-filter-form', 'change'))"
+                        :class="status === 'COMPLETED' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Pagos</span>
+                    {% if counts %}<span class="font-mono text-[11px] opacity-75 tabular-nums">{{ counts.completed }}</span>{% endif %}
+                </button>
+                <button type="button"
+                        @click="status = 'CANCELED'; $nextTick(() => htmx.trigger('#sales-filter-form', 'change'))"
+                        :class="status === 'CANCELED' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                    <span>Cancelados</span>
+                    {% if counts %}<span class="font-mono text-[11px] opacity-75 tabular-nums">{{ counts.canceled }}</span>{% endif %}
+                </button>
+            </div>
+
+            <!-- Inline Text Search -->
+            <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="sale-search-q"
+                       type="search"
+                       name="q"
+                       value="{{ current_q }}"
+                       placeholder="Filtrar por #código, cliente, CNPJ..."
+                       class="w-full h-7 pl-8 pr-2.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none">
+            </div>
+        </form>
+
+        <!-- Sticky-Header Data Table -->
+        <div tabindex="0" role="region" aria-label="Listagem de pedidos de venda" class="overflow-auto max-h-[calc(100svh-13.5rem)] erp-scroll">
+            <table class="erp-table text-left">
                 <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="py-3.5 px-4 sm:px-6">Código</th>
-                        <th class="py-3.5 px-4 sm:px-6">Cliente</th>
-                        <th class="py-3.5 px-4 sm:px-6">Vendedor</th>
-                        <th class="py-3.5 px-4 sm:px-6">Data</th>
-                        <th class="py-3.5 px-4 sm:px-6">Valor Total</th>
-                        <th class="py-3.5 px-4 sm:px-6">Status</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-right">Ações</th>
+                    <tr>
+                        <th class="w-24">Pedido</th>
+                        <th>Cliente</th>
+                        <th>CPF / CNPJ</th>
+                        <th>Vendedor</th>
+                        <th>Emissão</th>
+                        <th>Situação</th>
+                        <th class="text-right">Total (R$)</th>
+                        <th class="text-right">Ações</th>
                     </tr>
                 </thead>
-                <tbody id="sale-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tbody id="sale-table-body">
                     {% include 'sales/partials/sale_list_rows.html' %}
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    <!-- Modern Responsive Modal Dialog -->
-    <div x-show="open" 
-         x-cloak
-         class="fixed inset-0 z-50 overflow-y-auto"
-         style="display: none;">
-        <!-- Backdrop -->
-        <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity" 
-             @click="open = false"
-             x-transition:enter="ease-out duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"></div>
-
-        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full max-w-lg border border-slate-200"
-                 x-transition:enter="ease-out duration-300"
-                 x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                 x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                 x-transition:leave="ease-in duration-200"
-                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
-                
-                <div class="p-6" id="modal-content">
-                    <!-- Loaded via HTMX -->
-                    <div class="flex items-center justify-center py-8 text-slate-400">
-                        <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </div>

@@ -16,8 +16,19 @@ from dashboard.views import is_admin
 
 @login_required
 def customer_list(request):
-    customers = Customer.objects.all()
-    return render(request, 'sales/customer_list.html', {'customers': customers})
+    customers = Customer.objects.order_by('name')
+    q = (request.GET.get('q') or '').strip()
+    if q:
+        customers = customers.filter(
+            models.Q(name__icontains=q)
+            | models.Q(document__icontains=q)
+            | models.Q(email__icontains=q)
+            | models.Q(city__icontains=q)
+        )
+    context = {'customers': customers, 'current_q': q, 'total_count': Customer.objects.count()}
+    if request.htmx and request.headers.get('HX-Target') == 'customer-table-body':
+        return render(request, 'sales/partials/customer_list_rows.html', context)
+    return render(request, 'sales/customer_list.html', context)
 
 @login_required
 def customer_create(request):
@@ -82,8 +93,41 @@ def customer_delete(request, pk):
 
 @login_required
 def sale_list(request):
-    sales = Sale.objects.select_related('customer', 'seller').all()
-    return render(request, 'sales/sale_list.html', {'sales': sales})
+    sales = Sale.objects.select_related('customer', 'seller').order_by('-created_at')
+    q = (request.GET.get('q') or '').strip()
+    status_filter = (request.GET.get('status') or '').strip()
+
+    if q:
+        clean_num = q.lstrip('#').strip()
+        query_cond = models.Q(customer__name__icontains=q) | models.Q(customer__document__icontains=q) | models.Q(seller__email__icontains=q)
+        if clean_num.isdigit():
+            query_cond |= models.Q(id=int(clean_num))
+        sales = sales.filter(query_cond)
+
+    if status_filter in ('PENDING', 'COMPLETED', 'CANCELED'):
+        sales = sales.filter(status=status_filter)
+
+    context = {
+        'sales': sales,
+        'current_q': q,
+        'current_status': status_filter,
+        'counts': {
+            'all': Sale.objects.count(),
+            'pending': Sale.objects.filter(status='PENDING').count(),
+            'completed': Sale.objects.filter(status='COMPLETED').count(),
+            'canceled': Sale.objects.filter(status='CANCELED').count(),
+        }
+    }
+    if request.htmx and request.headers.get('HX-Target') == 'sale-table-body':
+        return render(request, 'sales/partials/sale_list_rows.html', context)
+    return render(request, 'sales/sale_list.html', context)
+
+@login_required
+def sale_drawer(request, pk):
+    sale = get_object_or_404(Sale.objects.select_related('customer', 'seller'), pk=pk)
+    items = sale.items.select_related('product', 'service').all()
+    form = SaleItemForm()
+    return render(request, 'sales/partials/sale_drawer.html', {'sale': sale, 'items': items, 'form': form})
 
 @login_required
 def sale_create(request):
@@ -94,8 +138,24 @@ def sale_create(request):
             sale.seller = request.user
             sale.save()
             if request.htmx:
-                sales = Sale.objects.all()
-                return render(request, 'sales/partials/sale_list_rows.html', {'sales': sales})
+                target = request.headers.get('HX-Target', '')
+                current_url = request.headers.get('HX-Current-URL', '')
+                if target == 'global-drawer-body':
+                    drawer_html = render_to_string(
+                        'sales/partials/sale_drawer.html',
+                        {'sale': sale, 'items': sale.items.all(), 'form': SaleItemForm()},
+                        request=request,
+                    )
+                    oob_html = ''
+                    if current_url.rstrip('/').endswith('/sales') or current_url.rstrip('/').endswith(':8888') or current_url.rstrip('/').endswith(':8000'):
+                        sales = Sale.objects.select_related('customer', 'seller').order_by('-created_at')[:30]
+                        rows_html = render_to_string('sales/partials/sale_list_rows.html', {'sales': sales}, request=request)
+                        oob_html = f'<tbody id="sale-table-body" hx-swap-oob="innerHTML">{rows_html}</tbody>'
+                    return HttpResponse(drawer_html + oob_html)
+                sales = Sale.objects.select_related('customer', 'seller').order_by('-created_at')
+                response = render(request, 'sales/partials/sale_list_rows.html', {'sales': sales})
+                response['HX-Trigger'] = 'close-modal'
+                return response
             return redirect('sale_detail', pk=sale.pk)
     else:
         form = SaleForm()
@@ -112,8 +172,10 @@ def sale_update(request, pk):
         if form.is_valid():
             form.save()
             if request.htmx:
-                sales = Sale.objects.all()
-                return render(request, 'sales/partials/sale_list_rows.html', {'sales': sales})
+                sales = Sale.objects.select_related('customer', 'seller').order_by('-created_at')
+                response = render(request, 'sales/partials/sale_list_rows.html', {'sales': sales})
+                response['HX-Trigger'] = 'close-modal'
+                return response
             return redirect('sale_list')
     else:
         form = SaleForm(instance=sale)
@@ -276,6 +338,22 @@ def sale_finalize(request, pk):
         messages.error(request, str(e))
     except Exception as e:
         messages.error(request, f'Erro ao finalizar venda: {str(e)}')
+
+    if request.htmx and request.headers.get('HX-Target') == 'global-drawer-body':
+        sale.refresh_from_db()
+        drawer_html = render_to_string(
+            'sales/partials/sale_drawer.html',
+            {'sale': sale, 'items': sale.items.select_related('product', 'service').all(), 'form': SaleItemForm()},
+            request=request,
+        )
+        messages_html = render_to_string('partials/messages.html', {}, request=request)
+        current_url = request.headers.get('HX-Current-URL', '')
+        oob_html = ''
+        if current_url.rstrip('/').endswith('/sales') or current_url.rstrip('/').endswith(':8888') or current_url.rstrip('/').endswith(':8000'):
+            sales = Sale.objects.select_related('customer', 'seller').order_by('-created_at')[:30]
+            rows_html = render_to_string('sales/partials/sale_list_rows.html', {'sales': sales}, request=request)
+            oob_html = f'<tbody id="sale-table-body" hx-swap-oob="innerHTML">{rows_html}</tbody>'
+        return HttpResponse(drawer_html + messages_html + oob_html)
         
     return redirect('sale_detail', pk=pk)
 

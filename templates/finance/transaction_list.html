@@ -1,70 +1,103 @@
 {% extends 'base.html' %}
 
+{% block title %}Contas e fluxo financeiro | Atena ERP{% endblock %}
+{% block breadcrumb %}Contas e fluxo{% endblock %}
+
 {% block content %}
-<div x-data="{ open: false }">
+<div x-data="{ status: '{{ current_status|default:'' }}', type: '{{ current_type|default:'' }}' }" class="space-y-4">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <div class="flex items-center gap-2">
-                <h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Fluxo Financeiro</h1>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
-                    Contas a Pagar & Receber
-                </span>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">Acompanhe entradas de receitas, liquidação de despesas e vencimentos operacionais.</p>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Contas a pagar e receber</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Controle de vencimentos, liquidação de títulos e conciliação de vendas.</p>
         </div>
-        <button hx-get="{% url 'transaction_create' %}" 
-                hx-target="#modal-content" 
-                @click="open = true" 
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-medium text-sm shadow-sm hover:shadow transition-all duration-200 cursor-pointer">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-            <span>Nova Transação</span>
+        <button type="button"
+                hx-get="{% url 'transaction_create' %}"
+                hx-target="#global-drawer-body"
+                onclick="window.openErpDrawer()"
+                class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Novo lançamento</span>
         </button>
     </div>
 
-    <!-- Table Card Container -->
-    <div class="bg-surface-card border border-surface-border rounded-xl shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+    <!-- High-Density Table Container -->
+    <div class="bg-white border border-[#E2E8F0] rounded-md overflow-hidden">
+        <!-- Inline Filter Toolbar -->
+        <form id="tx-filter-form"
+              hx-get="{% url 'transaction_list' %}"
+              hx-target="#transaction-table-body"
+              hx-trigger="input changed delay:200ms from:#tx-search-q, change"
+              class="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1">
+                <input type="hidden" name="status" :value="status">
+                <input type="hidden" name="type" :value="type">
+
+                <button type="button"
+                        @click="status = ''; $nextTick(() => htmx.trigger('#tx-filter-form', 'change'))"
+                        :class="status === '' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors">
+                    Todos
+                </button>
+                <button type="button"
+                        @click="status = 'OVERDUE'; $nextTick(() => htmx.trigger('#tx-filter-form', 'change'))"
+                        :class="status === 'OVERDUE' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span> Vencidos
+                </button>
+                <button type="button"
+                        @click="status = 'PENDING'; $nextTick(() => htmx.trigger('#tx-filter-form', 'change'))"
+                        :class="status === 'PENDING' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Pendentes
+                </button>
+                <button type="button"
+                        @click="status = 'PAID'; $nextTick(() => htmx.trigger('#tx-filter-form', 'change'))"
+                        :class="status === 'PAID' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-slate-50'"
+                        class="h-7 px-2.5 rounded-md border text-xs font-medium transition-colors inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> Pagos
+                </button>
+
+                <span class="text-slate-300 mx-1">|</span>
+
+                <select x-model="type"
+                        @change="htmx.trigger('#tx-filter-form', 'change')"
+                        aria-label="Filtrar natureza"
+                        class="h-7 px-2 rounded-md border border-[#E2E8F0] bg-white text-xs text-slate-700 focus:border-slate-900 focus:outline-none">
+                    <option value="">Receitas e despesas</option>
+                    <option value="INCOME">Apenas receitas</option>
+                    <option value="EXPENSE">Apenas despesas</option>
+                </select>
+            </div>
+
+            <div class="relative w-full lg:w-64">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="tx-search-q"
+                       type="search"
+                       name="q"
+                       value="{{ current_q }}"
+                       placeholder="Filtrar por histórico ou descrição..."
+                       class="w-full h-7 pl-8 pr-2.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none">
+            </div>
+        </form>
+
+        <div tabindex="0" role="region" aria-label="Lançamentos financeiros" class="overflow-auto max-h-[calc(100svh-13.5rem)] erp-scroll">
+            <table class="erp-table text-left">
                 <thead>
-                    <tr class="border-b border-surface-border bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <th class="py-3.5 px-6">Descrição</th>
-                        <th class="py-3.5 px-6">Tipo</th>
-                        <th class="py-3.5 px-6 text-right">Valor</th>
-                        <th class="py-3.5 px-6 text-center">Status</th>
-                        <th class="py-3.5 px-6">Vencimento</th>
-                        <th class="py-3.5 px-6">Pagamento</th>
-                        <th class="py-3.5 px-6 text-right">Ações</th>
+                    <tr>
+                        <th>Descrição / Origem</th>
+                        <th>Natureza</th>
+                        <th>Vencimento</th>
+                        <th>Liquidação</th>
+                        <th>Situação</th>
+                        <th class="text-right">Valor (R$)</th>
+                        <th class="text-right">Ações</th>
                     </tr>
                 </thead>
-                <tbody id="transaction-table-body" class="divide-y divide-surface-border text-sm text-slate-700">
+                <tbody id="transaction-table-body">
                     {% include 'finance/partials/transaction_list_rows.html' %}
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    <!-- Modal Backdrop and Dialog -->
-    <div x-show="open" 
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian-950/60 backdrop-blur-xs overflow-y-auto"
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         style="display: none;">
-        <div @click.away="open = false"
-             class="relative w-full max-w-xl bg-surface-card rounded-2xl shadow-2xl border border-surface-border overflow-hidden my-8"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-4 scale-95"
-             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-             x-transition:leave-end="opacity-0 translate-y-4 scale-95">
-            <div id="modal-content" class="p-6">
-                <!-- Content loaded via HTMX -->
-            </div>
         </div>
     </div>
 </div>

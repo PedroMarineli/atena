@@ -1,72 +1,61 @@
-<table class="w-full text-left border-collapse">
+<table class="erp-table text-left">
     <thead>
-        <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-            <th class="py-3 px-4">Item</th>
-            <th class="py-3 px-4">Qtd</th>
-            <th class="py-3 px-4">Preço Unit.</th>
-            <th class="py-3 px-4">Subtotal</th>
-            <th class="py-3 px-4 text-right">Ação</th>
+        <tr>
+            <th>Descrição / SKU</th>
+            <th class="text-right">Qtd.</th>
+            <th class="text-right">Unitário (R$)</th>
+            <th class="text-right">Subtotal (R$)</th>
+            <th class="w-10 text-right"></th>
         </tr>
     </thead>
-    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+    <tbody class="tabular-nums">
         {% for item in sale.items.all %}
-        <tr class="hover:bg-slate-50/50 transition-colors">
-            <td class="py-3 px-4">
-                <div class="flex items-center gap-2">
-                    {% if item.product %}
-                        <span class="p-1 rounded-md bg-indigo-50 text-brand-600">
-                            <i data-lucide="package" class="w-3.5 h-3.5"></i>
-                        </span>
-                        <div>
-                            <span class="font-semibold text-slate-800">{{ item.product.name }}</span>
-                            <span class="text-[10px] uppercase font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded ml-1 border border-brand-200/50">Produto</span>
-                        </div>
-                    {% elif item.service %}
-                        <span class="p-1 rounded-md bg-sky-50 text-sky-600">
-                            <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
-                        </span>
-                        <div>
-                            <span class="font-semibold text-slate-800">{{ item.service.name }}</span>
-                            <span class="text-[10px] uppercase font-bold text-sky-600 bg-sky-50 px-1.5 py-0.5 rounded ml-1 border border-sky-200/50">Serviço</span>
-                        </div>
-                    {% else %}
-                        <span class="text-slate-500">Item desconhecido</span>
-                    {% endif %}
-                </div>
-            </td>
-            <td class="py-3 px-4 font-mono font-medium text-slate-700">{{ item.quantity }}</td>
-            <td class="py-3 px-4 font-mono text-slate-600">R$ {{ item.price|floatformat:2 }}</td>
-            <td class="py-3 px-4 font-mono font-bold text-slate-900">R$ {{ item.subtotal|floatformat:2 }}</td>
-            <td class="py-3 px-4 text-right">
-                {% if sale.status == 'PENDING' %}
-                <button hx-delete="{% url 'sale_remove_item' sale.pk item.pk %}" 
-                        hx-target="#sale-items-container" 
-                        title="Remover Item"
-                        class="inline-flex items-center justify-center p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+        <tr>
+            <td>
+                {% if item.product %}
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 border border-[#E2E8F0] text-slate-700">{{ item.product.sku }}</span>
+                        <span class="font-medium text-slate-900">{{ item.product.name }}</span>
+                    </div>
+                {% elif item.service %}
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-50 border border-[#E2E8F0] text-slate-500">SRV</span>
+                        <span class="font-medium text-slate-900">{{ item.service.name }}</span>
+                    </div>
                 {% else %}
-                <span class="text-xs text-slate-400">-</span>
+                    <span class="text-slate-500">Item não identificado</span>
+                {% endif %}
+            </td>
+            <td class="text-right font-mono text-xs text-slate-700">{{ item.quantity }}</td>
+            <td class="text-right text-slate-600">{{ item.price|floatformat:2 }}</td>
+            <td class="text-right font-medium text-slate-900">{{ item.subtotal|floatformat:2 }}</td>
+            <td class="text-right">
+                {% if sale.status == 'PENDING' %}
+                <button type="button"
+                        hx-delete="{% url 'sale_remove_item' sale.pk item.pk %}"
+                        hx-target="#sale-items-container"
+                        title="Remover item"
+                        aria-label="Remover item"
+                        class="inline-flex items-center justify-center p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
                 {% endif %}
             </td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400">
-                <div class="flex flex-col items-center justify-center gap-1.5">
-                    <i data-lucide="shopping-cart" class="w-5 h-5 text-slate-300"></i>
-                    <p class="text-xs font-medium text-slate-500">Nenhum item adicionado a esta venda ainda.</p>
-                </div>
+            <td colspan="5" class="py-8 text-center text-xs text-slate-500">
+                Nenhum item vinculado a este pedido. Selecione um produto ou serviço acima.
             </td>
         </tr>
         {% endfor %}
     </tbody>
     <tfoot>
-        <tr class="bg-slate-50/90 border-t-2 border-slate-200">
-            <td colspan="3" class="py-3.5 px-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
-                Valor Total do Pedido:
+        <tr class="bg-[#F8FAFC] border-t border-[#E2E8F0] tabular-nums">
+            <td colspan="3" class="py-2.5 px-3.5 text-right text-xs font-medium text-slate-500">
+                Total líquido do pedido
             </td>
-            <td class="py-3.5 px-4 font-mono font-extrabold text-base text-brand-700">
+            <td class="py-2.5 px-3.5 text-right font-semibold text-sm text-slate-900">
                 R$ {{ sale.total|floatformat:2 }}
             </td>
             <td></td>

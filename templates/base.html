@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Atena | Gestão Empresarial{% endblock %}</title>
+    <title>{% block title %}Atena ERP | Operação{% endblock %}</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+    <!-- Google Fonts: Inter (UI & Tabular Nums) + JetBrains Mono (SKUs, IDs, Fiscal Docs) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- HTMX, Alpine.js, Tailwind CSS CDN -->
+    <!-- HTMX, Alpine.js, Tailwind CSS, Lucide -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -23,405 +21,597 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
-                        body: ['Inter', 'system-ui', 'sans-serif'],
-                        heading: ['Plus Jakarta Sans', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        body: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            200: '#c7d2fe',
-                            300: '#a5b4fc',
-                            400: '#818cf8',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            800: '#3730a3',
-                            900: '#312e81',
-                            DEFAULT: '#4f46e5',
-                        },
-                        obsidian: {
-                            950: '#070a13',
-                            900: '#0b101d',
-                            850: '#11172a',
-                            800: '#172038',
-                            700: '#1e293b',
-                            600: '#334155',
-                            500: '#475569',
-                            400: '#64748b',
-                            300: '#94a3b8',
-                            200: '#cbd5e1',
-                        },
+                        canvas: '#F8FAFC',
                         surface: {
-                            DEFAULT: '#f8fafc',
-                            subtle: '#f1f5f9',
-                            card: '#ffffff',
-                            border: '#e2e8f0',
+                            DEFAULT: '#F8FAFC',
+                            subtle: '#F1F5F9',
+                            card: '#FFFFFF',
+                            border: '#E2E8F0',
+                        },
+                        /* Single sober primary palette (#0F172A) mapped across brand & primary */
+                        brand: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            300: '#CBD5E1',
+                            400: '#94A3B8',
+                            500: '#334155',
+                            600: '#0F172A',
+                            700: '#1E293B',
+                            800: '#0F172A',
+                            900: '#0F172A',
+                            DEFAULT: '#0F172A',
                         },
                         primary: {
-                            DEFAULT: '#0f172a',
-                            light: '#1e293b',
-                            dark: '#070a13',
-                        },
-                        secondary: {
-                            DEFAULT: '#64748b',
-                            light: '#94a3b8',
-                        },
-                        accent: {
-                            DEFAULT: '#4f46e5',
-                            hover: '#4338ca',
-                        },
-                        success: {
-                            DEFAULT: '#10b981',
-                            light: '#ecfdf5',
-                            text: '#047857',
-                        },
-                        warning: {
-                            DEFAULT: '#f59e0b',
-                            light: '#fffbeb',
-                            text: '#b45309',
-                        },
-                        danger: {
-                            DEFAULT: '#ef4444',
-                            light: '#fef2f2',
-                            text: '#b91c1c',
+                            DEFAULT: '#0F172A',
+                            hover: '#1E293B',
                         }
-                    },
-                    boxShadow: {
-                        'soft': '0 1px 3px rgba(0,0,0,0.04), 0 6px 16px rgba(0,0,0,0.03)',
-                        'card': '0 1px 3px rgba(0,0,0,0.05), 0 10px 25px -5px rgba(0,0,0,0.04)',
-                        'glow': '0 0 20px -3px rgba(99, 102, 241, 0.35)',
                     }
                 }
             }
         }
     </script>
     <style>
+        :root {
+            --erp-canvas: #F8FAFC;
+            --erp-surface: #FFFFFF;
+            --erp-border: #E2E8F0;
+            --erp-primary: #0F172A;
+            --erp-text: #0F172A;
+            --erp-muted: #64748B;
+        }
         [x-cloak] { display: none !important; }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
+
+        /* Mandatory Tabular Numbers across all tables, currencies, SKUs, dates & metrics */
+        table, th, td, .tabular-nums, .font-mono, input[type="number"], input[type="date"] {
+            font-variant-numeric: tabular-nums lining-nums;
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
+
+        /* High-density 40px-44px operational table discipline */
+        .erp-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(51, 65, 85, 0.8);
-            border-radius: 4px;
+        .erp-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+            height: 36px;
+            padding: 0 0.875rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #64748B;
+            white-space: nowrap;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(71, 85, 105, 1);
+        .erp-table tbody td {
+            height: 42px;
+            padding: 0 0.875rem;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 0.8125rem;
+            color: #0F172A;
+            vertical-align: middle;
+        }
+        .erp-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .erp-table tbody tr {
+            transition: background-color 120ms ease;
+        }
+        .erp-table tbody tr:hover {
+            background-color: #F8FAFC;
+        }
+
+        /* Native Top-Layer Modal & Drawer Containment (Modern Web Guidance) */
+        dialog:modal {
+            overscroll-behavior: contain;
+        }
+        dialog::backdrop {
+            background-color: rgba(15, 23, 42, 0.32);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        /* Right-side Operational Slide-Over Drawer */
+        #erp-drawer[open] {
+            position: fixed;
+            inset: 0 0 0 auto;
+            margin: 0;
+            padding: 0;
+            width: min(34rem, 100vw);
+            max-width: none;
+            height: 100svh;
+            max-height: 100svh;
+            background: #FFFFFF;
+            border: 0;
+            border-left: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Left-side Mobile Navigation Drawer */
+        #mobile-nav-dialog[open] {
+            position: fixed;
+            inset: 0 auto 0 0;
+            margin: 0;
+            padding: 0;
+            width: min(17rem, 84vw);
+            max-width: none;
+            height: 100svh;
+            max-height: 100svh;
+            background: #FFFFFF;
+            border: 0;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Command Palette Dialog */
+        #cmd-palette[open] {
+            margin: 8vh auto auto auto;
+            padding: 0;
+            width: min(38rem, calc(100vw - 1.5rem));
+            max-height: 76svh;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #erp-drawer[open] {
+                animation: slideInRight 140ms cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            #mobile-nav-dialog[open] {
+                animation: slideInLeft 140ms cubic-bezier(0.16, 1, 0.3, 1);
+            }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Quiet enterprise scrollbars */
+        .erp-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .erp-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .erp-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        .erp-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
         }
     </style>
 </head>
-<body class="bg-surface font-sans text-slate-800 antialiased h-full flex flex-col overflow-hidden" 
+<body class="bg-[#F8FAFC] font-sans text-[#0F172A] antialiased h-full flex flex-col overflow-hidden"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-      x-data="{ mobileSidebarOpen: false }">
+      x-data="{
+          sidebarCollapsed: localStorage.getItem('atena_sidebar_collapsed') === 'true',
+          toggleSidebar() {
+              this.sidebarCollapsed = !this.sidebarCollapsed;
+              localStorage.setItem('atena_sidebar_collapsed', this.sidebarCollapsed);
+          }
+      }">
 
     <div class="flex h-full overflow-hidden">
-        <!-- Desktop Sidebar -->
-        <aside class="hidden lg:flex w-64 flex-col bg-obsidian-950 border-r border-obsidian-800 text-slate-300 select-none flex-shrink-0">
-            <!-- Brand Logo & App Header -->
-            <div class="p-5 border-b border-obsidian-800/80 bg-obsidian-900/50 flex items-center justify-between">
-                <a href="/" class="flex items-center gap-3 group">
-                    <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-400 p-0.5 shadow-glow flex items-center justify-center transition-transform group-hover:scale-105">
-                        <svg class="h-6 w-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 2L4 7V16C4 23.5 9.1 30.1 16 32C22.9 30.1 28 23.5 28 16V7L16 2Z" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-                            <path d="M16 7V25M11 12H21M13 18H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+        <!-- Collapsible Desktop Sidebar (Light Enterprise Shell) -->
+        <aside :class="sidebarCollapsed ? 'w-14' : 'w-56'"
+               class="hidden lg:flex flex-col bg-[#F8FAFC] border-r border-[#E2E8F0] select-none flex-shrink-0 transition-[width] duration-150 ease-out">
+
+            <!-- Brand & Collapse Control (Matches 48px Topbar Height) -->
+            <div class="h-12 px-3 border-b border-[#E2E8F0] bg-white flex items-center justify-between gap-2 flex-shrink-0">
+                <a href="{% url 'index' %}" class="flex items-center gap-2.5 min-w-0 focus:outline-none" title="Atena ERP">
+                    <div class="h-7 w-7 rounded-md bg-[#0F172A] text-white flex items-center justify-center flex-shrink-0 font-mono text-xs font-semibold">
+                        A
                     </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-lg font-extrabold tracking-tight text-white group-hover:text-brand-300 transition-colors">ATENA</span>
-                            <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">ERP</span>
-                        </div>
-                        <p class="text-[11px] text-obsidian-400 font-medium">Gestão Comercial</p>
+                    <div x-show="!sidebarCollapsed" x-cloak class="flex items-baseline gap-1.5 min-w-0">
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 truncate">Atena</span>
+                        <span class="font-mono text-[11px] text-slate-400 tabular-nums">{{ SYSTEM_VERSION|default:"v1.0" }}</span>
                     </div>
                 </a>
+                <button type="button"
+                        @click="toggleSidebar()"
+                        :title="sidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'"
+                        aria-label="Alternar barra lateral"
+                        class="p-1 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors flex-shrink-0">
+                    <i x-show="!sidebarCollapsed" data-lucide="panel-left-close" class="w-4 h-4"></i>
+                    <i x-show="sidebarCollapsed" x-cloak data-lucide="panel-left-open" class="w-4 h-4"></i>
+                </button>
             </div>
 
-            <!-- Organization Badge -->
-            <div class="px-4 py-3 mx-3 my-3 rounded-xl bg-obsidian-900 border border-obsidian-800/80 flex items-center gap-3">
-                {% if organization.logo %}
-                    <img src="{{ organization.logo.url }}" alt="{{ organization.name }}" class="h-8 w-8 rounded-lg object-contain bg-white p-0.5 border border-obsidian-700">
-                {% else %}
-                    <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-obsidian-800 to-obsidian-700 border border-obsidian-600 flex items-center justify-center text-xs font-bold text-white uppercase">
-                        {{ organization.name|default:"A"|slice:":2" }}
-                    </div>
-                {% endif %}
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-semibold text-white truncate">{{ organization.name }}</p>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                        <span class="text-[10px] text-obsidian-400 uppercase tracking-wide">Empresa Ativa</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Navigation Links -->
-            <nav class="flex-1 px-3 py-2 space-y-6 overflow-y-auto custom-scrollbar font-medium text-xs">
-                <!-- Seção: Visão Geral -->
+            <!-- Operational Modules Navigation -->
+            <nav aria-label="Módulos operacionais" class="flex-1 px-2 py-3 space-y-5 overflow-y-auto erp-scroll text-[13px]">
+                <!-- Grupo: Operação -->
                 <div>
-                    <p class="px-3 mb-2 text-[10px] font-bold text-obsidian-400 uppercase tracking-wider">Visão Geral</p>
-                    <a href="{% url 'index' %}" 
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if request.path == '/' %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 shadow-sm font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4 {% if request.path == '/' %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </div>
-
-                <!-- Seção: Comercial -->
-                <div>
-                    <p class="px-3 mb-2 text-[10px] font-bold text-obsidian-400 uppercase tracking-wider">Comercial</p>
-                    <div class="space-y-1">
-                        <a href="{% url 'customer_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/customers/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="users" class="w-4 h-4 {% if '/customers/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Clientes</span>
+                    <p x-show="!sidebarCollapsed" class="px-2.5 mb-1 text-[11px] font-medium text-slate-400">Operação</p>
+                    <div class="space-y-0.5">
+                        <a href="{% url 'index' %}"
+                           title="Visão operacional"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if request.path == '/' %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="table-2" class="w-4 h-4 flex-shrink-0 {% if request.path == '/' %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Visão operacional</span>
                         </a>
-                        <a href="{% url 'sale_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/sales/' in request.path and '/customers/' not in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="shopping-bag" class="w-4 h-4 {% if '/sales/' in request.path and '/customers/' not in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Vendas</span>
+                        <a href="{% url 'sale_list' %}"
+                           title="Pedidos de venda"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/sales/' in request.path and '/customers/' not in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="receipt-text" class="w-4 h-4 flex-shrink-0 {% if '/sales/' in request.path and '/customers/' not in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Pedidos de venda</span>
+                        </a>
+                        <a href="{% url 'customer_list' %}"
+                           title="Clientes"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/customers/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="users" class="w-4 h-4 flex-shrink-0 {% if '/customers/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Clientes</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Seção: Catálogo & Estoque -->
+                <!-- Grupo: Catálogo e estoque -->
                 <div>
-                    <p class="px-3 mb-2 text-[10px] font-bold text-obsidian-400 uppercase tracking-wider">Catálogo & Estoque</p>
-                    <div class="space-y-1">
-                        <a href="{% url 'item_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/products/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="package" class="w-4 h-4 {% if '/products/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Produtos</span>
+                    <p x-show="!sidebarCollapsed" class="px-2.5 mb-1 text-[11px] font-medium text-slate-400">Catálogo e estoque</p>
+                    <div class="space-y-0.5">
+                        <a href="{% url 'item_list' %}"
+                           title="Produtos e SKUs"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/products/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="package" class="w-4 h-4 flex-shrink-0 {% if '/products/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Produtos e SKUs</span>
                         </a>
-                        <a href="{% url 'service_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/services/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="wrench" class="w-4 h-4 {% if '/services/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Serviços</span>
+                        <a href="{% url 'service_list' %}"
+                           title="Serviços"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/services/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="wrench" class="w-4 h-4 flex-shrink-0 {% if '/services/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Serviços</span>
                         </a>
-                        <a href="{% url 'supplier_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/suppliers/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="truck" class="w-4 h-4 {% if '/suppliers/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Fornecedores</span>
+                        <a href="{% url 'supplier_list' %}"
+                           title="Fornecedores"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/suppliers/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="truck" class="w-4 h-4 flex-shrink-0 {% if '/suppliers/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Fornecedores</span>
                         </a>
-                        <a href="{% url 'category_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/categories/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="tags" class="w-4 h-4 {% if '/categories/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Categorias</span>
+                        <a href="{% url 'category_list' %}"
+                           title="Categorias"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/categories/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="folder-tree" class="w-4 h-4 flex-shrink-0 {% if '/categories/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Categorias</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Seção: Administração & Finanças -->
+                <!-- Grupo: Financeiro e administração -->
                 {% if user.role == 'ADMIN' or user.is_superuser %}
                 <div>
-                    <p class="px-3 mb-2 text-[10px] font-bold text-obsidian-400 uppercase tracking-wider">Gestão & Finanças</p>
-                    <div class="space-y-1">
-                        <a href="{% url 'transaction_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/finance/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="receipt" class="w-4 h-4 {% if '/finance/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Financeiro</span>
+                    <p x-show="!sidebarCollapsed" class="px-2.5 mb-1 text-[11px] font-medium text-slate-400">Financeiro e fiscal</p>
+                    <div class="space-y-0.5">
+                        <a href="{% url 'transaction_list' %}"
+                           title="Contas e fluxo"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/finance/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="landmark" class="w-4 h-4 flex-shrink-0 {% if '/finance/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Contas e fluxo</span>
                         </a>
-                        <a href="{% url 'user_list' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/users/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="shield-check" class="w-4 h-4 {% if '/users/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Usuários</span>
+                        <a href="{% url 'user_list' %}"
+                           title="Usuários e acessos"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/users/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="user-cog" class="w-4 h-4 flex-shrink-0 {% if '/users/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Usuários</span>
                         </a>
-                        <a href="{% url 'organization_update' %}" 
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all {% if '/organization/' in request.path %}bg-brand-600/20 text-brand-300 border-l-2 border-brand-500 font-semibold{% else %}text-slate-300 hover:text-white hover:bg-obsidian-850{% endif %}">
-                            <i data-lucide="settings" class="w-4 h-4 {% if '/organization/' in request.path %}text-brand-400{% else %}text-slate-400{% endif %}"></i>
-                            <span>Configurações</span>
+                        <a href="{% url 'organization_update' %}"
+                           title="Dados da empresa e fiscal"
+                           class="flex items-center gap-2.5 h-8 px-2.5 rounded-md transition-colors {% if '/organization/' in request.path %}bg-white text-slate-900 font-medium border border-[#E2E8F0]{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent{% endif %}">
+                            <i data-lucide="building-2" class="w-4 h-4 flex-shrink-0 {% if '/organization/' in request.path %}text-slate-900{% else %}text-slate-400{% endif %}"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Empresa e fiscal</span>
                         </a>
                     </div>
                 </div>
                 {% endif %}
             </nav>
 
-            <!-- User Footer Profile Card -->
-            <div class="p-3 border-t border-obsidian-800 bg-obsidian-900/60">
-                <div class="flex items-center justify-between p-2 rounded-xl bg-obsidian-850 border border-obsidian-800">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-xs font-bold text-white shadow-sm flex-shrink-0">
+            <!-- Compact Operator Footer -->
+            <div class="p-2 border-t border-[#E2E8F0] bg-white">
+                <div class="flex items-center justify-between gap-2 px-1.5 py-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="h-6 w-6 rounded-md bg-slate-100 border border-[#E2E8F0] flex items-center justify-center text-[11px] font-semibold text-slate-700 flex-shrink-0">
                             {{ user.first_name|default:user.email|slice:":1"|upper }}
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-semibold text-white truncate">{{ user.get_full_name|default:user.email }}</p>
-                            <p class="text-[10px] text-brand-300 truncate">
-                                {% if user.role == 'ADMIN' or user.is_superuser %}Administrador{% else %}Vendedor{% endif %}
+                        <div x-show="!sidebarCollapsed" class="min-w-0">
+                            <p class="text-xs font-medium text-slate-900 truncate">{{ user.get_full_name|default:user.email }}</p>
+                            <p class="text-[11px] text-slate-500 truncate">
+                                {% if user.role == 'ADMIN' or user.is_superuser %}Administrador{% else %}Comercial{% endif %}
                             </p>
                         </div>
                     </div>
-                    <form action="{% url 'logout' %}" method="post" class="inline m-0 flex-shrink-0">
+                    <form x-show="!sidebarCollapsed" action="{% url 'logout' %}" method="post" class="inline m-0 flex-shrink-0">
                         {% csrf_token %}
-                        <button type="submit" title="Sair do sistema" 
-                                class="p-1.5 text-obsidian-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <button type="submit"
+                                title="Encerrar sessão"
+                                aria-label="Encerrar sessão"
+                                class="p-1 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                         </button>
                     </form>
                 </div>
             </div>
         </aside>
 
-        <!-- Mobile Drawer Navigation -->
-        <div x-show="mobileSidebarOpen" 
-             x-cloak
-             class="fixed inset-0 z-50 lg:hidden flex"
-             x-transition:enter="transition-opacity ease-linear duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-300"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
-            <!-- Backdrop -->
-            <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm" @click="mobileSidebarOpen = false"></div>
-
-            <!-- Slide-over panel -->
-            <div class="relative flex-1 flex flex-col max-w-xs w-full bg-obsidian-950 border-r border-obsidian-800 z-10"
-                 x-transition:enter="transition ease-in-out duration-300 transform"
-                 x-transition:enter-start="-translate-x-full"
-                 x-transition:enter-end="translate-x-0"
-                 x-transition:leave="transition ease-in-out duration-300 transform"
-                 x-transition:leave-start="translate-x-0"
-                 x-transition:leave-end="-translate-x-full">
-                
-                <div class="p-4 border-b border-obsidian-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="h-9 w-9 rounded-xl bg-brand-600 flex items-center justify-center text-white">
-                            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none">
-                                <path d="M16 2L4 7V16C4 23.5 9.1 30.1 16 32C22.9 30.1 28 23.5 28 16V7L16 2Z" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2"/>
-                                <path d="M16 7V25M11 12H21M13 18H19" stroke="white" stroke-width="2"/>
-                            </svg>
-                        </div>
-                        <span class="text-base font-extrabold text-white">ATENA ERP</span>
-                    </div>
-                    <button @click="mobileSidebarOpen = false" class="p-2 text-slate-400 hover:text-white rounded-lg">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+        <!-- Main Workspace Column -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F8FAFC]">
+            <!-- Compact Persistent Topbar (48px / single row) -->
+            <header class="h-12 bg-white border-b border-[#E2E8F0] px-3 sm:px-5 flex items-center justify-between gap-3 flex-shrink-0 z-20">
+                <!-- Left: Mobile Trigger + Company/Branch Context + Breadcrumb -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button type="button"
+                            onclick="document.getElementById('mobile-nav-dialog').showModal()"
+                            aria-label="Abrir menu operacional"
+                            class="lg:hidden p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
                     </button>
-                </div>
 
-                <nav class="flex-1 px-3 py-4 space-y-4 overflow-y-auto text-sm text-slate-300">
-                    <a href="{% url 'index' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                    </a>
-                    <a href="{% url 'customer_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="users" class="w-4 h-4"></i> Clientes
-                    </a>
-                    <a href="{% url 'sale_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="shopping-bag" class="w-4 h-4"></i> Vendas
-                    </a>
-                    <a href="{% url 'item_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="package" class="w-4 h-4"></i> Produtos
-                    </a>
-                    <a href="{% url 'service_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="wrench" class="w-4 h-4"></i> Serviços
-                    </a>
-                    <a href="{% url 'supplier_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="truck" class="w-4 h-4"></i> Fornecedores
-                    </a>
-                    <a href="{% url 'category_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                        <i data-lucide="tags" class="w-4 h-4"></i> Categorias
-                    </a>
-                    {% if user.role == 'ADMIN' or user.is_superuser %}
-                    <div class="pt-2 border-t border-obsidian-800">
-                        <a href="{% url 'transaction_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                            <i data-lucide="receipt" class="w-4 h-4"></i> Financeiro
-                        </a>
-                        <a href="{% url 'user_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i> Usuários
-                        </a>
-                        <a href="{% url 'organization_update' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-obsidian-850">
-                            <i data-lucide="settings" class="w-4 h-4"></i> Configurações
-                        </a>
-                    </div>
-                    {% endif %}
-                </nav>
-
-                <div class="p-4 border-t border-obsidian-800">
-                    <form action="{% url 'logout' %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-semibold hover:bg-rose-500/20 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i> Sair da Conta
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Viewport Area -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
-            <!-- Top Navbar -->
-            <header class="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between flex-shrink-0 z-10 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <!-- Mobile trigger button -->
-                    <button @click="mobileSidebarOpen = true" 
-                            class="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
-                        <i data-lucide="menu" class="w-5 h-5"></i>
-                    </button>
-                    
-                    <!-- Breadcrumbs / Page Title Context -->
-                    <div class="flex items-center gap-2 text-xs text-slate-500">
-                        <span class="font-bold tracking-tight text-slate-800">Atena</span>
-                        <span class="text-slate-300">/</span>
-                        <span class="text-brand-600 font-semibold">{% block breadcrumb %}Painel{% endblock %}</span>
-                    </div>
-                </div>
-
-                <!-- Right Utility Bar -->
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <!-- Live Status Pill -->
-                    <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/60 text-[11px] font-medium text-emerald-700">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    <!-- Company / Branch Fiscal Context -->
+                    <a href="{% if user.role == 'ADMIN' or user.is_superuser %}{% url 'organization_update' %}{% else %}/{% endif %}"
+                       title="Unidade operacional ativa"
+                       class="inline-flex items-center gap-2 px-2 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] hover:border-slate-300 transition-colors min-w-0">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 flex-shrink-0"></span>
+                        <span class="text-xs font-medium text-slate-900 truncate max-w-[140px] sm:max-w-[200px]">{{ organization.name|default:"Atena Matriz" }}</span>
+                        <span class="hidden md:inline text-slate-300">|</span>
+                        <span class="hidden md:inline font-mono text-[11px] text-slate-500 tabular-nums">
+                            {% if organization.cnpj %}CNPJ {{ organization.cnpj }}{% else %}Matriz 0001{% endif %}
                         </span>
-                        <span>Sistema Online</span>
-                    </div>
-
-                    <!-- Quick Sale Shortcut -->
-                    <a href="{% url 'sale_create' %}" 
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>Nova Venda</span>
                     </a>
 
-                    <!-- User Pill -->
-                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-                        <div class="h-7 w-7 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center border border-brand-200">
-                            {{ user.first_name|default:user.email|slice:":1"|upper }}
-                        </div>
-                        <span class="hidden md:inline text-xs font-medium text-slate-700">{{ user.first_name|default:user.email }}</span>
-                    </div>
+                    <span class="hidden sm:inline text-slate-300 text-xs">/</span>
+                    <span class="hidden sm:inline text-xs font-medium text-slate-600 truncate">{% block breadcrumb %}Visão operacional{% endblock %}</span>
+                </div>
+
+                <!-- Right: Global Search Bar (Cmd/Ctrl + K) & Primary Action -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button type="button"
+                            onclick="window.openCmdPalette()"
+                            aria-label="Abrir busca rápida (Ctrl+K)"
+                            class="h-8 px-2.5 sm:w-64 lg:w-80 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] hover:border-slate-300 text-xs text-slate-500 flex items-center justify-between gap-2 transition-colors">
+                        <span class="flex items-center gap-2 truncate">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+                            <span class="hidden sm:inline truncate">Buscar pedido, cliente, SKU...</span>
+                            <span class="sm:hidden">Buscar</span>
+                        </span>
+                        <kbd id="cmd-shortcut-hint" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] font-mono text-[10px] text-slate-500">Ctrl K</kbd>
+                    </button>
+
+                    <button type="button"
+                            hx-get="{% url 'sale_create' %}"
+                            hx-target="#global-drawer-body"
+                            onclick="window.openErpDrawer()"
+                            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Novo pedido</span>
+                    </button>
                 </div>
             </header>
 
-            <!-- Main Scrollable Content Area -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-50 custom-scrollbar">
-                <!-- System Alerts / Flash Messages -->
-                <div id="messages" class="mb-6">
-                    {% include 'partials/messages.html' %}
-                </div>
+            <!-- Main Scrollable Operational Canvas -->
+            <main class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-5 bg-[#F8FAFC] erp-scroll">
+                <div class="max-w-[1440px] mx-auto">
+                    <div id="messages" class="mb-3 empty:mb-0">
+                        {% include 'partials/messages.html' %}
+                    </div>
 
-                <!-- Page Content -->
-                {% block content %}{% endblock %}
+                    {% block content %}{% endblock %}
+                </div>
             </main>
         </div>
     </div>
 
-    <!-- Initialize and keep Lucide Icons in sync with HTMX and DOM changes -->
+    <!-- Native Mobile Navigation Drawer (<dialog>) -->
+    <dialog id="mobile-nav-dialog" closedby="any" aria-label="Menu operacional">
+        <div class="h-12 px-4 border-b border-[#E2E8F0] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="h-6 w-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center font-mono text-xs font-semibold">A</div>
+                <span class="text-sm font-semibold text-slate-900">Atena ERP</span>
+            </div>
+            <button type="button"
+                    onclick="document.getElementById('mobile-nav-dialog').close()"
+                    aria-label="Fechar menu"
+                    class="p-1 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-xs">
+            <a href="{% url 'index' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="table-2" class="w-4 h-4 text-slate-400"></i> Visão operacional
+            </a>
+            <a href="{% url 'sale_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="receipt-text" class="w-4 h-4 text-slate-400"></i> Pedidos de venda
+            </a>
+            <a href="{% url 'customer_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> Clientes
+            </a>
+            <a href="{% url 'item_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="package" class="w-4 h-4 text-slate-400"></i> Produtos e SKUs
+            </a>
+            <a href="{% url 'service_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="wrench" class="w-4 h-4 text-slate-400"></i> Serviços
+            </a>
+            <a href="{% url 'supplier_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="truck" class="w-4 h-4 text-slate-400"></i> Fornecedores
+            </a>
+            <a href="{% url 'category_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                <i data-lucide="folder-tree" class="w-4 h-4 text-slate-400"></i> Categorias
+            </a>
+            {% if user.role == 'ADMIN' or user.is_superuser %}
+            <div class="pt-2 mt-2 border-t border-[#E2E8F0] space-y-1">
+                <a href="{% url 'transaction_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                    <i data-lucide="landmark" class="w-4 h-4 text-slate-400"></i> Contas e fluxo
+                </a>
+                <a href="{% url 'user_list' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                    <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i> Usuários
+                </a>
+                <a href="{% url 'organization_update' %}" class="flex items-center gap-2.5 h-9 px-2.5 rounded-md text-slate-700 hover:bg-slate-100 font-medium">
+                    <i data-lucide="building-2" class="w-4 h-4 text-slate-400"></i> Empresa e fiscal
+                </a>
+            </div>
+            {% endif %}
+        </nav>
+        <div class="p-3 border-t border-[#E2E8F0]">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full h-8 px-3 rounded-md border border-[#E2E8F0] text-xs font-medium text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-2">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Encerrar sessão
+                </button>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Global Right-Side Operational Drawer (<dialog>) -->
+    <dialog id="erp-drawer" closedby="any" aria-label="Gaveta lateral de detalhes e edição">
+        <div id="global-drawer-body" class="flex-1 overflow-y-auto p-5 erp-scroll">
+            <div class="flex items-center justify-center py-12 text-slate-400 text-xs gap-2">
+                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                <span>Carregando dados...</span>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Global Command Palette / Quick Search (<dialog>, Cmd/Ctrl + K) -->
+    <dialog id="cmd-palette" closedby="any" aria-labelledby="cmd-palette-title">
+        <h1 id="cmd-palette-title" class="sr-only">Busca rápida global</h1>
+        <div class="flex items-center gap-2.5 px-3.5 h-11 border-b border-[#E2E8F0] bg-white flex-shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+            <input id="cmd-search-input"
+                   type="search"
+                   name="q"
+                   autocomplete="off"
+                   placeholder="Buscar pedido (#0001), cliente, CPF/CNPJ, SKU ou lançamento..."
+                   hx-get="{% url 'global_search' %}"
+                   hx-trigger="input changed delay:140ms, cmd-open"
+                   hx-target="#cmd-results"
+                   class="flex-1 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 bg-transparent border-0 focus:outline-none">
+            <button type="button"
+                    onclick="document.getElementById('cmd-palette').close()"
+                    aria-label="Fechar busca"
+                    class="px-1.5 py-0.5 rounded border border-[#E2E8F0] font-mono text-[10px] text-slate-500 hover:bg-slate-100">
+                Esc
+            </button>
+        </div>
+        <div id="cmd-results" class="flex-1 overflow-y-auto erp-scroll max-h-[60svh]"></div>
+        <div class="px-3.5 py-2 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-[11px] text-slate-500">
+            <div class="flex items-center gap-3">
+                <span><kbd class="font-mono px-1 py-0.5 bg-white border border-[#E2E8F0] rounded text-[10px]">↑↓</kbd> navegar</span>
+                <span><kbd class="font-mono px-1 py-0.5 bg-white border border-[#E2E8F0] rounded text-[10px]">Enter</kbd> abrir</span>
+            </div>
+            <span>Busca global Atena</span>
+        </div>
+    </dialog>
+
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) { lucide.createIcons(); }
-        });
-        document.addEventListener('htmx:afterSwap', () => {
-            if (window.lucide) { lucide.createIcons(); }
-        });
-        document.addEventListener('htmx:afterSettle', () => {
-            if (window.lucide) { lucide.createIcons(); }
-        });
+        (function () {
+            const refreshIcons = () => {
+                if (window.lucide) { window.lucide.createIcons(); }
+            };
+
+            // Mac vs Windows shortcut label
+            if (navigator.platform && /Mac|iPhone|iPad/.test(navigator.platform)) {
+                const hint = document.getElementById('cmd-shortcut-hint');
+                if (hint) hint.textContent = '⌘K';
+            }
+
+            // Global Right-Side Drawer API
+            const drawer = document.getElementById('erp-drawer');
+            window.openErpDrawer = function () {
+                if (drawer && !drawer.open) {
+                    drawer.showModal();
+                }
+            };
+            window.closeErpDrawer = function () {
+                if (drawer && drawer.open) {
+                    drawer.close();
+                }
+            };
+
+            // Global Command Palette API (Ctrl/Cmd + K)
+            const cmdDialog = document.getElementById('cmd-palette');
+            const cmdInput = document.getElementById('cmd-search-input');
+            window.openCmdPalette = function () {
+                if (!cmdDialog) return;
+                if (!cmdDialog.open) {
+                    cmdDialog.showModal();
+                    if (cmdInput) {
+                        cmdInput.focus();
+                        cmdInput.select();
+                        htmx.trigger(cmdInput, 'cmd-open');
+                    }
+                }
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    if (cmdDialog && cmdDialog.open) {
+                        cmdDialog.close();
+                    } else {
+                        window.openCmdPalette();
+                    }
+                }
+            });
+
+            // Keyboard arrow navigation inside Command Palette
+            if (cmdDialog) {
+                cmdDialog.addEventListener('keydown', (e) => {
+                    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+                    const items = Array.from(cmdDialog.querySelectorAll('[data-cmd-item]'));
+                    if (!items.length) return;
+                    const currentIdx = items.indexOf(document.activeElement);
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const next = currentIdx < items.length - 1 ? currentIdx + 1 : 0;
+                        items[next].focus();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prev = currentIdx > 0 ? currentIdx - 1 : items.length - 1;
+                        items[prev].focus();
+                    }
+                });
+            }
+
+            // Light-dismiss fallback for browsers without native dialog[closedby="any"]
+            if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutside = (e, dlg) => {
+                    const r = dlg.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
+                    let pressedOutside = false;
+                    dlg.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dlg); });
+                    dlg.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e, dlg)) dlg.close(); });
+                });
+            }
+
+            // Close drawer automatically on HTMX 'close-modal' trigger
+            document.body.addEventListener('close-modal', () => {
+                window.closeErpDrawer();
+            });
+
+            document.addEventListener('DOMContentLoaded', refreshIcons);
+            document.addEventListener('htmx:afterSwap', refreshIcons);
+            document.addEventListener('htmx:afterSettle', refreshIcons);
+        })();
     </script>
 </body>
 </html>

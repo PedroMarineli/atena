@@ -19,7 +19,9 @@ def get_secret(secret_name, default=None, cast=None):
                 return val
             except Exception:
                 pass
-    return config(secret_name, default=default, cast=cast)
+    if cast is not None:
+        return config(secret_name, default=default, cast=cast)
+    return config(secret_name, default=default)
 
 
 # SECURITY WARNING: keep the secret key used in production secret!

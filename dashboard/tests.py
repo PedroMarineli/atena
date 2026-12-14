@@ -63,3 +63,9 @@ class DashboardTests(TestCase):
         self.assertIn('cash_flow_chart', data)
         self.assertIn('top_products_chart', data)
         self.assertIn('mix_chart', data)
+
+    def test_global_search_endpoint(self):
+        self.client.login(email='admin@example.com', password='password')
+        response = self.client.get(reverse('global_search'), {'q': 'teste'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'partials/cmd_results.html')

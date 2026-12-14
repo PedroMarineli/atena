@@ -1,0 +1,153 @@
+{% if not query %}
+<div class="py-2">
+    <p class="px-3 py-1.5 text-[11px] font-medium text-slate-500">Acesso rápido aos módulos</p>
+    <div class="space-y-0.5 px-1.5" data-cmd-list>
+        <a href="{% url 'index' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="table-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Visão operacional</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/</span>
+        </a>
+        <a href="{% url 'sale_list' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="receipt-text" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Pedidos de venda e faturamento</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/sales/</span>
+        </a>
+        <a href="{% url 'item_list' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="package" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Catálogo de produtos e SKUs</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/inventory/products/</span>
+        </a>
+        <a href="{% url 'customer_list' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Cadastro de clientes</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/sales/customers/</span>
+        </a>
+        {% if user.role == 'ADMIN' or user.is_superuser %}
+        <a href="{% url 'transaction_list' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Contas a pagar e receber</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/finance/</span>
+        </a>
+        <a href="{% url 'organization_update' %}" data-cmd-item class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-700 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+            <span class="flex items-center gap-2.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span class="font-medium text-slate-900">Dados fiscais da empresa (CNPJ / PIX)</span>
+            </span>
+            <span class="font-mono text-[11px] text-slate-400">/organization/</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="divide-y divide-[#E2E8F0]" data-cmd-list>
+    {% if sales %}
+    <div class="py-2">
+        <p class="px-3 py-1 text-[11px] font-medium text-slate-500">Pedidos de venda</p>
+        <div class="px-1.5 space-y-0.5">
+            {% for sale in sales %}
+            <button type="button"
+                    data-cmd-item
+                    hx-get="{% url 'sale_drawer' sale.pk %}"
+                    hx-target="#global-drawer-body"
+                    onclick="document.getElementById('cmd-palette').close(); window.openErpDrawer();"
+                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs hover:bg-slate-100 focus:bg-slate-100 focus:outline-none text-left transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-mono text-slate-900 font-medium">#{{ sale.id|stringformat:"05d" }}</span>
+                    <span class="text-slate-800 truncate">{{ sale.customer.name }}</span>
+                    {% if sale.customer.document %}
+                    <span class="font-mono text-[11px] text-slate-400 hidden sm:inline">{{ sale.customer.document }}</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-2.5 flex-shrink-0 tabular-nums">
+                    <span class="font-medium text-slate-900">R$ {{ sale.total|floatformat:2 }}</span>
+                    {% if sale.status == 'COMPLETED' %}
+                    <span class="px-1.5 py-0.5 rounded text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200">Pago</span>
+                    {% elif sale.status == 'PENDING' %}
+                    <span class="px-1.5 py-0.5 rounded text-[11px] bg-amber-50 text-amber-800 border border-amber-200">Pendente</span>
+                    {% else %}
+                    <span class="px-1.5 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600 border border-slate-300">Cancelado</span>
+                    {% endif %}
+                </div>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if products %}
+    <div class="py-2">
+        <p class="px-3 py-1 text-[11px] font-medium text-slate-500">Produtos e SKUs</p>
+        <div class="px-1.5 space-y-0.5">
+            {% for product in products %}
+            <a href="{% url 'item_list' %}?q={{ product.sku|urlencode }}"
+               data-cmd-item
+               class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">{{ product.sku }}</span>
+                    <span class="text-slate-900 font-medium truncate">{{ product.name }}</span>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0 tabular-nums text-slate-600">
+                    <span class="{% if product.stock <= product.min_stock %}text-red-700 font-medium{% endif %}">Est: {{ product.stock }} {{ product.unit }}</span>
+                    <span class="font-medium text-slate-900">R$ {{ product.price|floatformat:2 }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if customers %}
+    <div class="py-2">
+        <p class="px-3 py-1 text-[11px] font-medium text-slate-500">Clientes</p>
+        <div class="px-1.5 space-y-0.5">
+            {% for customer in customers %}
+            <a href="{% url 'customer_list' %}"
+               data-cmd-item
+               class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+                <span class="text-slate-900 font-medium truncate">{{ customer.name }}</span>
+                <span class="font-mono text-[11px] text-slate-500 tabular-nums">{{ customer.document|default:customer.email|default:"Sem documento" }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if transactions %}
+    <div class="py-2">
+        <p class="px-3 py-1 text-[11px] font-medium text-slate-500">Lançamentos financeiros</p>
+        <div class="px-1.5 space-y-0.5">
+            {% for tx in transactions %}
+            <a href="{% url 'transaction_list' %}?q={{ tx.description|urlencode }}"
+               data-cmd-item
+               class="flex items-center justify-between px-2.5 py-2 rounded-md text-xs hover:bg-slate-100 focus:bg-slate-100 focus:outline-none transition-colors">
+                <span class="text-slate-800 truncate">{{ tx.description }}</span>
+                <div class="flex items-center gap-2.5 flex-shrink-0 tabular-nums">
+                    <span class="text-slate-500">{{ tx.due_date|date:"d/m/Y" }}</span>
+                    <span class="font-medium {% if tx.type == 'INCOME' %}text-emerald-800{% else %}text-slate-900{% endif %}">
+                        R$ {{ tx.amount|floatformat:2 }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not sales and not products and not customers and not transactions %}
+    <div class="py-8 px-4 text-center">
+        <p class="text-xs font-medium text-slate-700">Nenhum registro encontrado para "{{ query }}"</p>
+        <p class="text-[11px] text-slate-500 mt-1">Busque pelo número do pedido (ex: #0001), razão social, CPF/CNPJ ou código SKU.</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

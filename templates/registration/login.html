@@ -3,142 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acessar Plataforma | Atena ERP</title>
+    <title>Acesso | Atena ERP</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CDN & Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            DEFAULT: '#4f46e5',
-                        },
-                        obsidian: {
-                            950: '#070a13',
-                            900: '#0b101d',
-                            850: '#11172a',
-                            800: '#172038',
-                            700: '#1e293b',
-                            600: '#334155',
-                            500: '#475569',
-                            400: '#64748b',
-                        }
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     }
                 }
             }
         }
     </script>
 </head>
-<body class="h-full bg-slate-950 font-sans text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-    <!-- Ambient Background Lighting -->
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none"></div>
-
-    <div class="w-full max-w-md relative z-10">
+<body class="h-full bg-[#F8FAFC] font-sans text-[#0F172A] antialiased flex flex-col justify-center items-center p-4">
+    <div class="w-full max-w-sm">
         <!-- Brand Header -->
-        <div class="text-center mb-8">
-            <div class="inline-flex h-14 w-14 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-400 p-0.5 shadow-2xl shadow-brand-500/30 items-center justify-center mb-4 transition-transform hover:scale-105">
-                <svg class="h-8 w-8 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16 2L4 7V16C4 23.5 9.1 30.1 16 32C22.9 30.1 28 23.5 28 16V7L16 2Z" fill="white" fill-opacity="0.2" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M16 7V25M11 12H21M13 18H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+        <div class="flex items-center gap-2.5 mb-6">
+            <div class="h-8 w-8 rounded-md bg-[#0F172A] text-white flex items-center justify-center font-mono text-sm font-semibold">
+                A
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">ATENA <span class="text-brand-400 font-light">ERP</span></h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1.5 font-medium">Plataforma de Gestão & Inteligência Comercial</p>
+            <div>
+                <h1 class="text-sm font-semibold tracking-tight text-slate-900">Atena ERP</h1>
+                <p class="text-xs text-slate-500">Operação comercial, fiscal e financeira</p>
+            </div>
         </div>
 
-        <!-- Login Card -->
-        <div class="bg-obsidian-900/90 backdrop-blur-xl border border-obsidian-700/80 p-8 rounded-2xl shadow-2xl shadow-black/50">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-white">Acessar sua conta</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Informe seu e-mail e senha para prosseguir</p>
-            </div>
+        <!-- Clean Enterprise Auth Surface -->
+        <div class="bg-white border border-[#E2E8F0] rounded-md p-6">
+            <h2 class="text-sm font-semibold text-slate-900">Autenticação de operador</h2>
+            <p class="text-xs text-slate-500 mt-0.5 mb-5">Informe suas credenciais corporativas para continuar.</p>
 
-            <form method="post" class="space-y-5">
+            <form method="post" class="space-y-4">
                 {% csrf_token %}
-                
+
                 {% if form.errors %}
-                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs" role="alert">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0"></i>
-                    <div>
-                        <strong class="font-semibold block">Credenciais Inválidas</strong>
-                        <span>Por favor, verifique seu e-mail e senha e tente novamente.</span>
-                    </div>
+                <div role="alert" class="px-3 py-2.5 rounded-md bg-red-50 border border-red-200 text-red-900 text-xs">
+                    Não foi possível autenticar. Verifique o e-mail e a senha informados.
                 </div>
                 {% endif %}
 
-                <!-- Username / Email Field -->
                 <div>
-                    <label for="{{ form.username.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                        E-mail
+                    <label for="{{ form.username.id_for_label }}" class="block text-xs font-medium text-slate-700 mb-1">
+                        E-mail corporativo
                     </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                            <i data-lucide="mail" class="w-4 h-4"></i>
-                        </div>
-                        <input type="text" name="username" id="{{ form.username.id_for_label }}" required
-                            placeholder="seu.email@empresa.com"
-                            class="block w-full pl-10 pr-4 py-2.5 bg-obsidian-950 border border-obsidian-700 rounded-xl text-sm text-white placeholder-slate-500 shadow-inner
-                            focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition-all">
-                    </div>
+                    <input type="email"
+                           name="username"
+                           id="{{ form.username.id_for_label }}"
+                           autocomplete="username"
+                           autofocus
+                           required
+                           placeholder="operador@empresa.com.br"
+                           class="block w-full h-9 px-3 bg-white border border-slate-300 rounded-md text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
                 </div>
 
-                <!-- Password Field -->
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                            Senha
-                        </label>
-                    </div>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                            <i data-lucide="lock" class="w-4 h-4"></i>
-                        </div>
-                        <input type="password" name="password" id="{{ form.password.id_for_label }}" required
-                            placeholder="••••••••"
-                            class="block w-full pl-10 pr-4 py-2.5 bg-obsidian-950 border border-obsidian-700 rounded-xl text-sm text-white placeholder-slate-500 shadow-inner
-                            focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition-all">
-                    </div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-xs font-medium text-slate-700 mb-1">
+                        Senha
+                    </label>
+                    <input type="password"
+                           name="password"
+                           id="{{ form.password.id_for_label }}"
+                           autocomplete="current-password"
+                           required
+                           placeholder="••••••••"
+                           class="block w-full h-9 px-3 bg-white border border-slate-300 rounded-md text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
                 </div>
 
-                <!-- Submit Button -->
-                <button type="submit" 
-                        class="w-full mt-2 py-3 px-4 rounded-xl shadow-lg shadow-brand-500/25 text-sm font-bold text-white bg-gradient-to-r from-brand-600 via-brand-500 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
-                    <span>Entrar no Sistema</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                <button type="submit"
+                        class="w-full h-9 px-4 rounded-md bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer">
+                    Acessar ambiente
                 </button>
             </form>
         </div>
 
-        <!-- Footer Note -->
-        <div class="text-center mt-6 text-xs text-slate-500 flex items-center justify-center gap-2">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
-            <span>Ambiente seguro e criptografado</span>
-        </div>
+        <p class="mt-4 text-[11px] text-slate-400 flex items-center justify-between font-mono">
+            <span>Sessão protegida</span>
+            <span>{{ SYSTEM_VERSION|default:"v1.0.0" }}</span>
+        </p>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) { lucide.createIcons(); }
-        });
-    </script>
 </body>
 </html>
