@@ -9,11 +9,13 @@ from .forms import TransactionForm
 from dashboard.views import is_admin
 
 @login_required
+@user_passes_test(is_admin)
 def transaction_list(request):
     transactions = Transaction.objects.all()
     return render(request, 'finance/transaction_list.html', {'transactions': transactions})
 
 @login_required
+@user_passes_test(is_admin)
 def transaction_create(request):
     if request.method == 'POST':
         form = TransactionForm(request.POST)
@@ -31,6 +33,7 @@ def transaction_create(request):
     return render(request, 'finance/transaction_form.html', {'form': form})
 
 @login_required
+@user_passes_test(is_admin)
 def transaction_update(request, pk):
     transaction = get_object_or_404(Transaction, pk=pk)
     if request.method == 'POST':
