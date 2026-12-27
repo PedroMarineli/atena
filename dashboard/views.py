@@ -25,7 +25,8 @@ def index(request):
     
     # Sales Today
     sales_today_amount = Sale.objects.filter(
-        created_at__date=today
+        created_at__date=today,
+        status='COMPLETED'
     ).aggregate(Sum('total'))['total__sum'] or 0
     
     # Pending Orders
@@ -41,7 +42,10 @@ def index(request):
 
     # New KPIs
     # Ticket Médio: (Total Vendas / Qtd Vendas) no período atual (hoje)
-    sales_today_count = Sale.objects.filter(created_at__date=today).count()
+    sales_today_count = Sale.objects.filter(
+        created_at__date=today,
+        status='COMPLETED'
+    ).count()
     average_ticket = sales_today_amount / sales_today_count if sales_today_count > 0 else 0
 
     # Contas a Receber: Soma de Transaction (INCOME) pendentes nos próximos 7 dias
@@ -83,7 +87,8 @@ def dashboard_charts_data(request):
     
     # Vendas Últimos 30 Dias: Agrupamento por dia
     sales_last_30_days = Sale.objects.filter(
-        created_at__date__gte=last_30_days
+        created_at__date__gte=last_30_days,
+        status='COMPLETED'
     ).annotate(
         day=TruncDay('created_at')
     ).values('day').annotate(
@@ -134,7 +139,8 @@ def dashboard_charts_data(request):
 
     # Top 5 Produtos: Produtos mais vendidos (quantidade)
     top_products = SaleItem.objects.filter(
-        product__isnull=False
+        product__isnull=False,
+        sale__status='COMPLETED'
     ).values(
         'product__name'
     ).annotate(
@@ -145,8 +151,14 @@ def dashboard_charts_data(request):
     top_products_data = [item['total_qty'] for item in top_products]
 
     # Mix de Vendas: Proporção entre Produtos vs Serviços vendidos
-    products_sold = SaleItem.objects.filter(product__isnull=False).aggregate(total=Sum('quantity'))['total'] or 0
-    services_sold = SaleItem.objects.filter(service__isnull=False).aggregate(total=Sum('quantity'))['total'] or 0
+    products_sold = SaleItem.objects.filter(
+        product__isnull=False,
+        sale__status='COMPLETED'
+    ).aggregate(total=Sum('quantity'))['total'] or 0
+    services_sold = SaleItem.objects.filter(
+        service__isnull=False,
+        sale__status='COMPLETED'
+    ).aggregate(total=Sum('quantity'))['total'] or 0
     
     mix_labels = ['Produtos', 'Serviços']
     mix_data = [products_sold, services_sold]
