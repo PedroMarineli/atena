@@ -1,5 +1,5 @@
 from django.test import TestCase, Client
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.contrib.auth import get_user_model
 from django.db.models import ProtectedError
 from .models import Supplier, Product, Service
@@ -121,3 +121,14 @@ class InventoryTests(TestCase):
         self.assertTrue(Product.objects.filter(pk=product.pk).exists())
         messages = list(response.context['messages'])
         self.assertTrue(any('Não é possível excluir este produto' in str(m) for m in messages))
+
+    def test_start_item_list_section_route_removed(self):
+        with self.assertRaises(NoReverseMatch):
+            reverse('start_item_list_section')
+
+        response = self.client.get('/inventory/start_item_list_section/')
+        self.assertEqual(response.status_code, 404)
+
+    def test_item_list_route_works(self):
+        response = self.client.get(reverse('item_list'))
+        self.assertEqual(response.status_code, 200)
