@@ -204,6 +204,7 @@ def sale_add_item(request, pk):
                 return HttpResponse(rows_html + messages_html)
     return redirect('sale_detail', pk=pk)
 
+@login_required
 @require_http_methods(["DELETE", "POST"])
 def sale_remove_item(request, pk, item_pk):
     sale = get_object_or_404(Sale, pk=pk)

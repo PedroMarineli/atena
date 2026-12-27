@@ -80,3 +80,39 @@ class SaleFlowTests(TestCase):
     def test_sale_item_subtotal(self):
         item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=3, price=29.99)
         self.assertEqual(item.subtotal, 3 * 29.99)
+
+    def test_remove_item_redirects_anonymous_user(self):
+        item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=2, price=100.00)
+        self.sale.total = 200.00
+        self.sale.save()
+
+        anonymous_client = Client()
+        url = reverse('sale_remove_item', args=[self.sale.pk, item.pk])
+
+        post_response = anonymous_client.post(url)
+        self.assertEqual(post_response.status_code, 302)
+        self.assertIn('/accounts/login/', post_response.url)
+        self.assertTrue(SaleItem.objects.filter(pk=item.pk).exists())
+
+        delete_response = anonymous_client.delete(url)
+        self.assertEqual(delete_response.status_code, 302)
+        self.assertIn('/accounts/login/', delete_response.url)
+        self.assertTrue(SaleItem.objects.filter(pk=item.pk).exists())
+
+        self.sale.refresh_from_db()
+        self.assertEqual(self.sale.total, 200.00)
+
+    def test_remove_item_authenticated_user(self):
+        item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=2, price=100.00)
+        self.sale.total = 200.00
+        self.sale.save()
+
+        url = reverse('sale_remove_item', args=[self.sale.pk, item.pk])
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('sale_detail', args=[self.sale.pk]))
+        self.assertFalse(SaleItem.objects.filter(pk=item.pk).exists())
+
+        self.sale.refresh_from_db()
+        self.assertEqual(self.sale.total, 0)
