@@ -48,6 +48,8 @@ class SaleItem(models.Model):
             raise ValidationError("A SaleItem cannot be both a Product and a Service.")
         if not self.product and not self.service:
             raise ValidationError("A SaleItem must be either a Product or a Service.")
+        if self.quantity is not None and self.quantity < 1:
+            raise ValidationError("A quantidade deve ser maior ou igual a 1.")
 
     def save(self, *args, **kwargs):
         self.clean()
