@@ -63,3 +63,42 @@ class DashboardTests(TestCase):
         self.assertIn('cash_flow_chart', data)
         self.assertIn('top_products_chart', data)
         self.assertIn('mix_chart', data)
+
+    def test_user_delete_protected_when_sales_exist(self):
+        from sales.models import Customer, Sale
+        customer = Customer.objects.create(name='Cliente Teste')
+        Sale.objects.create(customer=customer, seller=self.seller)
+
+        self.client.login(email='admin@example.com', password='password')
+        response = self.client.post(reverse('user_delete', args=[self.seller.pk]), follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.seller.pk).exists())
+        msgs = [str(m) for m in response.context['messages']]
+        self.assertTrue(any('Não é possível excluir este usuário' in m and 'desativar' in m for m in msgs))
+
+    def test_user_delete_protected_when_sales_exist_htmx(self):
+        from sales.models import Customer, Sale
+        customer = Customer.objects.create(name='Cliente HTMX')
+        Sale.objects.create(customer=customer, seller=self.seller)
+
+        self.client.login(email='admin@example.com', password='password')
+        response = self.client.delete(
+            reverse('user_delete', args=[self.seller.pk]),
+            HTTP_HX_REQUEST='true',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.seller.pk).exists())
+        content = response.content.decode()
+        self.assertIn('Não é possível excluir este usuário', content)
+        self.assertIn('desativar', content)
+
+    def test_user_delete_without_sales(self):
+        self.client.login(email='admin@example.com', password='password')
+        response = self.client.post(reverse('user_delete', args=[self.seller.pk]), follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.seller.pk).exists())
+        msgs = [str(m) for m in response.context['messages']]
+        self.assertTrue(any('Usuário excluído com sucesso.' in m for m in msgs))

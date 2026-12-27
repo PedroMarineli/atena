@@ -3,6 +3,7 @@ from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db import models
 from django.db.models import Sum, Count, F
 from django.db.models.functions import TruncDay, TruncMonth
 from django.utils import timezone
@@ -251,8 +252,14 @@ def user_update(request, pk):
 def user_delete(request, pk):
     user = get_object_or_404(User, pk=pk)
     if request.method in ['POST', 'DELETE']:
-        user.delete()
-        messages.success(request, 'Usuário excluído com sucesso.')
+        try:
+            user.delete()
+            messages.success(request, 'Usuário excluído com sucesso.')
+        except models.ProtectedError:
+            messages.error(
+                request,
+                'Não é possível excluir este usuário pois existem vendas associadas a ele. Considere desativar o usuário em vez de excluí-lo.'
+            )
         if request.htmx:
             users = User.objects.all()
             rows_html = render_to_string('dashboard/partials/user_list_rows.html', {'users': users}, request=request)
