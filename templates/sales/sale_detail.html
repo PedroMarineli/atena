@@ -31,13 +31,22 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             <a href="{% url 'sale_receipt_pdf' sale.pk %}" target="_blank" 
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm transition-all hover:border-slate-400">
                 <i data-lucide="file-text" class="w-4 h-4 text-brand-600"></i>
                 <span>Baixar Comprovante (PDF)</span>
             </a>
             {% if sale.status == 'PENDING' %}
+            <form action="{% url 'sale_cancel' sale.pk %}" method="post" class="inline m-0">
+                {% csrf_token %}
+                <button type="submit" 
+                        onclick="return confirm('Tem certeza que deseja cancelar esta venda? Esta ação não poderá ser desfeita.')"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    <span>Cancelar Venda</span>
+                </button>
+            </form>
             <form action="{% url 'sale_finalize' sale.pk %}" method="post" class="inline m-0">
                 {% csrf_token %}
                 <button type="submit" 

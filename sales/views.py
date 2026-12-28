@@ -161,8 +161,13 @@ def sale_detail(request, pk):
 def sale_add_item(request, pk):
     sale = get_object_or_404(Sale, pk=pk)
 
-    if sale.status == 'COMPLETED':
-        messages.error(request, 'Não é possível adicionar itens a uma venda finalizada.')
+    if sale.status != 'PENDING':
+        if sale.status == 'COMPLETED':
+            messages.error(request, 'Não é possível adicionar itens a uma venda finalizada.')
+        elif sale.status == 'CANCELED':
+            messages.error(request, 'Não é possível adicionar itens a uma venda cancelada.')
+        else:
+            messages.error(request, 'Apenas vendas pendentes podem receber novos itens.')
         if request.htmx:
             rows_html = render_to_string('sales/partials/sale_items.html', {'sale': sale}, request=request)
             messages_html = render_to_string('partials/messages.html', {}, request=request)
@@ -208,8 +213,13 @@ def sale_add_item(request, pk):
 def sale_remove_item(request, pk, item_pk):
     sale = get_object_or_404(Sale, pk=pk)
 
-    if sale.status == 'COMPLETED':
-        messages.error(request, 'Não é possível remover itens de uma venda finalizada.')
+    if sale.status != 'PENDING':
+        if sale.status == 'COMPLETED':
+            messages.error(request, 'Não é possível remover itens de uma venda finalizada.')
+        elif sale.status == 'CANCELED':
+            messages.error(request, 'Não é possível remover itens de uma venda cancelada.')
+        else:
+            messages.error(request, 'Apenas vendas pendentes podem ter itens removidos.')
         if request.htmx:
             rows_html = render_to_string('sales/partials/sale_items.html', {'sale': sale}, request=request)
             messages_html = render_to_string('partials/messages.html', {}, request=request)
@@ -235,8 +245,13 @@ def sale_remove_item(request, pk, item_pk):
 def sale_finalize(request, pk):
     sale = get_object_or_404(Sale, pk=pk)
     
-    if sale.status == 'COMPLETED':
-        messages.warning(request, 'Esta venda já foi finalizada.')
+    if sale.status != 'PENDING':
+        if sale.status == 'COMPLETED':
+            messages.warning(request, 'Esta venda já foi finalizada.')
+        elif sale.status == 'CANCELED':
+            messages.error(request, 'Não é possível finalizar uma venda cancelada.')
+        else:
+            messages.error(request, 'Apenas vendas pendentes podem ser finalizadas.')
         return redirect('sale_detail', pk=pk)
         
     if not sale.items.exists():
@@ -277,6 +292,24 @@ def sale_finalize(request, pk):
     except Exception as e:
         messages.error(request, f'Erro ao finalizar venda: {str(e)}')
         
+    return redirect('sale_detail', pk=pk)
+
+@login_required
+@require_http_methods(["POST"])
+def sale_cancel(request, pk):
+    sale = get_object_or_404(Sale, pk=pk)
+
+    if sale.status == 'CANCELED':
+        messages.warning(request, 'Esta venda já está cancelada.')
+        return redirect('sale_detail', pk=pk)
+
+    if sale.status != 'PENDING':
+        messages.error(request, 'Apenas vendas pendentes podem ser canceladas.')
+        return redirect('sale_detail', pk=pk)
+
+    sale.status = 'CANCELED'
+    sale.save()
+    messages.success(request, 'Venda cancelada com sucesso.')
     return redirect('sale_detail', pk=pk)
 
 @login_required
