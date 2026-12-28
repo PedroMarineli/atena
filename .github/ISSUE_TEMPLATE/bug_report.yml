@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a problem in Atena
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not include real credentials or personal data. For security vulnerabilities, use private vulnerability reporting (see SECURITY.md) instead.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Dashboard
+        - Inventory
+        - Sales
+        - Finance
+        - Administration
+        - Setup / Docker
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to...
+        2. Click...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: How are you running Atena (e.g. Docker Compose), browser, and operating system.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant logs with secrets removed, or attach screenshots.
+      render: shell
+    validations:
+      required: false
