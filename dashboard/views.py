@@ -93,45 +93,6 @@ def dashboard_charts_data(request):
     sales_chart_labels = [item['day'].strftime('%d/%m') for item in sales_last_30_days]
     sales_chart_data = [float(item['total']) for item in sales_last_30_days]
 
-    # Fluxo de Caixa Mensal: Receitas vs Despesas agrupadas por mês (últimos 6 meses)
-    last_6_months = today - datetime.timedelta(days=180)
-    
-    monthly_income = Transaction.objects.filter(
-        type='INCOME', 
-        status='PAID',
-        paid_date__gte=last_6_months
-    ).annotate(
-        month=TruncMonth('paid_date')
-    ).values('month').annotate(
-        total=Sum('amount')
-    ).order_by('month')
-
-    monthly_expenses = Transaction.objects.filter(
-        type='EXPENSE', 
-        status='PAID',
-        paid_date__gte=last_6_months
-    ).annotate(
-        month=TruncMonth('paid_date')
-    ).values('month').annotate(
-        total=Sum('amount')
-    ).order_by('month')
-
-    # Merge income and expenses data
-    months = sorted(list(set(
-        [item['month'] for item in monthly_income] + 
-        [item['month'] for item in monthly_expenses]
-    )))
-    
-    cash_flow_labels = [m.strftime('%b/%Y') for m in months]
-    income_data = []
-    expense_data = []
-    
-    for m in months:
-        inc = next((item['total'] for item in monthly_income if item['month'] == m), 0)
-        exp = next((item['total'] for item in monthly_expenses if item['month'] == m), 0)
-        income_data.append(float(inc))
-        expense_data.append(float(exp))
-
     # Top 5 Produtos: Produtos mais vendidos (quantidade)
     top_products = SaleItem.objects.filter(
         product__isnull=False
@@ -156,11 +117,6 @@ def dashboard_charts_data(request):
             'labels': sales_chart_labels,
             'data': sales_chart_data,
         },
-        'cash_flow_chart': {
-            'labels': cash_flow_labels,
-            'income': income_data,
-            'expense': expense_data,
-        },
         'top_products_chart': {
             'labels': top_products_labels,
             'data': top_products_data,
@@ -170,6 +126,52 @@ def dashboard_charts_data(request):
             'data': mix_data,
         }
     }
+
+    if is_admin(request.user):
+        # Fluxo de Caixa Mensal: Receitas vs Despesas agrupadas por mês (últimos 6 meses)
+        last_6_months = today - datetime.timedelta(days=180)
+
+        monthly_income = Transaction.objects.filter(
+            type='INCOME',
+            status='PAID',
+            paid_date__gte=last_6_months
+        ).annotate(
+            month=TruncMonth('paid_date')
+        ).values('month').annotate(
+            total=Sum('amount')
+        ).order_by('month')
+
+        monthly_expenses = Transaction.objects.filter(
+            type='EXPENSE',
+            status='PAID',
+            paid_date__gte=last_6_months
+        ).annotate(
+            month=TruncMonth('paid_date')
+        ).values('month').annotate(
+            total=Sum('amount')
+        ).order_by('month')
+
+        # Merge income and expenses data
+        months = sorted(list(set(
+            [item['month'] for item in monthly_income] +
+            [item['month'] for item in monthly_expenses]
+        )))
+
+        cash_flow_labels = [m.strftime('%b/%Y') for m in months]
+        income_data = []
+        expense_data = []
+
+        for m in months:
+            inc = next((item['total'] for item in monthly_income if item['month'] == m), 0)
+            exp = next((item['total'] for item in monthly_expenses if item['month'] == m), 0)
+            income_data.append(float(inc))
+            expense_data.append(float(exp))
+
+        data['cash_flow_chart'] = {
+            'labels': cash_flow_labels,
+            'income': income_data,
+            'expense': expense_data,
+        }
     
     return JsonResponse(data)
 

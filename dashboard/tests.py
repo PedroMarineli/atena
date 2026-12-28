@@ -63,3 +63,25 @@ class DashboardTests(TestCase):
         self.assertIn('cash_flow_chart', data)
         self.assertIn('top_products_chart', data)
         self.assertIn('mix_chart', data)
+
+    def test_dashboard_charts_endpoint_omits_cash_flow_for_seller(self):
+        self.client.login(email='seller@example.com', password='password')
+        response = self.client.get(reverse('dashboard_charts_data'))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn('sales_chart', data)
+        self.assertNotIn('cash_flow_chart', data)
+        self.assertIn('top_products_chart', data)
+        self.assertIn('mix_chart', data)
+
+    def test_dashboard_charts_endpoint_includes_cash_flow_for_admin_role(self):
+        admin_user = User.objects.create_user(
+            email='admin-role@example.com',
+            password='password',
+            role='ADMIN',
+        )
+        self.client.force_login(admin_user)
+        response = self.client.get(reverse('dashboard_charts_data'))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn('cash_flow_chart', data)
