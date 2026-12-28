@@ -74,3 +74,26 @@ Para rodar o projeto, você precisa ter instalado:
 4. **Acesse a aplicação:**
 
    O sistema estará disponível em: [http://localhost:8888](http://localhost:8888)
+## 🧪 Comandos Úteis
+
+Executar comandos dentro do container (ex: criar superusuário, rodar migrações manuais):
+
+```bash
+docker-compose exec web python manage.py createsuperuser
+docker-compose exec web python manage.py migrate
+```
+
+Parar os containers:
+
+```bash
+docker-compose down
+```
+
+## 📁 Estrutura do Projeto
+
+- `core/`: Configurações principais do Django (`settings.py`, `urls.py`).
+- `dashboard/`: App da página inicial.
+- `inventory/`: App de gestão de estoque e produtos.
+- `sales/`: App de vendas e clientes.
+- `finance/`: App financeiro.
+- `templates/`: Templates HTML globais e componentes.
