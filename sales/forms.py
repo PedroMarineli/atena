@@ -35,3 +35,30 @@ class SaleItemForm(forms.ModelForm):
             'service': forms.Select(attrs={'class': SELECT_CLASSES}),
             'quantity': forms.NumberInput(attrs={'class': INPUT_CLASSES, 'min': '1', 'value': '1'}),
         }
+
+    def clean_quantity(self):
+        quantity = self.cleaned_data.get('quantity')
+        if quantity is not None and quantity < 1:
+            raise forms.ValidationError('A quantidade deve ser maior ou igual a 1.')
+        return quantity
+
+    def clean(self):
+        cleaned_data = super().clean()
+        product = cleaned_data.get('product')
+        service = cleaned_data.get('service')
+
+        if product and service:
+            raise forms.ValidationError(
+                'Selecione apenas um produto ou um serviço, não ambos.'
+            )
+        if not product and not service:
+            raise forms.ValidationError(
+                'Selecione um produto ou um serviço.'
+            )
+
+        return cleaned_data
+
+    def _post_clean(self):
+        if self.errors:
+            return
+        super()._post_clean()

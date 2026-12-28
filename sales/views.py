@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.urls import reverse
 from django.db import transaction, models
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.contrib import messages
 from .models import Sale, SaleItem, Customer
@@ -161,29 +162,46 @@ def sale_detail(request, pk):
 def sale_add_item(request, pk):
     sale = get_object_or_404(Sale, pk=pk)
 
-    if sale.status == 'COMPLETED':
-        messages.error(request, 'Não é possível adicionar itens a uma venda finalizada.')
+    def _render_sale_items_response():
         if request.htmx:
             rows_html = render_to_string('sales/partials/sale_items.html', {'sale': sale}, request=request)
             messages_html = render_to_string('partials/messages.html', {}, request=request)
             return HttpResponse(rows_html + messages_html)
         return redirect('sale_detail', pk=pk)
 
+    if sale.status == 'COMPLETED':
+        messages.error(request, 'Não é possível adicionar itens a uma venda finalizada.')
+        return _render_sale_items_response()
+
     if request.method == 'POST':
         form = SaleItemForm(request.POST)
         if form.is_valid():
             sale_item = form.save(commit=False)
             sale_item.sale = sale
-            
-            # Check stock availability
+
+            # Check stock availability including quantities already added to this sale
             if sale_item.product:
-                if sale_item.product.stock < sale_item.quantity:
-                    messages.error(request, f'Estoque insuficiente para {sale_item.product.name}. Disponível: {sale_item.product.stock}')
-                    if request.htmx:
-                        rows_html = render_to_string('sales/partials/sale_items.html', {'sale': sale}, request=request)
-                        messages_html = render_to_string('partials/messages.html', {}, request=request)
-                        return HttpResponse(rows_html + messages_html)
-                    return redirect('sale_detail', pk=pk)
+                existing_quantity = (
+                    sale.items.filter(product=sale_item.product)
+                    .aggregate(total=models.Sum('quantity'))['total']
+                    or 0
+                )
+                total_quantity = existing_quantity + sale_item.quantity
+                if sale_item.product.stock < total_quantity:
+                    if existing_quantity > 0:
+                        available_to_add = max(sale_item.product.stock - existing_quantity, 0)
+                        messages.error(
+                            request,
+                            f'Estoque insuficiente para {sale_item.product.name}. '
+                            f'Disponível: {sale_item.product.stock} '
+                            f'(já na venda: {existing_quantity}, restante: {available_to_add}).',
+                        )
+                    else:
+                        messages.error(
+                            request,
+                            f'Estoque insuficiente para {sale_item.product.name}. Disponível: {sale_item.product.stock}',
+                        )
+                    return _render_sale_items_response()
 
             if sale_item.product:
                 sale_item.price = sale_item.product.price
@@ -191,17 +209,29 @@ def sale_add_item(request, pk):
                 sale_item.price = sale_item.service.price
             else:
                 sale_item.price = 0
-            
-            sale_item.save()
+
+            try:
+                sale_item.save()
+            except ValidationError as exc:
+                for error in exc.messages:
+                    messages.error(request, error)
+                return _render_sale_items_response()
+
             # Update sale total
             sale.total = sum(item.quantity * item.price for item in sale.items.all())
             sale.save()
-            
+
             messages.success(request, 'Item adicionado com sucesso.')
-            if request.htmx:
-                rows_html = render_to_string('sales/partials/sale_items.html', {'sale': sale}, request=request)
-                messages_html = render_to_string('partials/messages.html', {}, request=request)
-                return HttpResponse(rows_html + messages_html)
+            return _render_sale_items_response()
+
+        for field, errors in form.errors.items():
+            label = form.fields[field].label if field in form.fields else None
+            for error in errors:
+                if label and label.lower() not in error.lower():
+                    messages.error(request, f'{label}: {error}')
+                else:
+                    messages.error(request, error)
+        return _render_sale_items_response()
     return redirect('sale_detail', pk=pk)
 
 @require_http_methods(["DELETE", "POST"])
