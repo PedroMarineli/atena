@@ -1,5 +1,13 @@
 # Atena
 
+[![CodeQL](https://github.com/PedroMarineli/atena/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/PedroMarineli/atena/actions/workflows/github-code-scanning/codeql)
+
+**Atena is a lightweight ERP for small businesses**, bringing inventory, sales, and finance together in one Django application. It is built with Django 5.1, PostgreSQL, Tailwind CSS, Alpine.js, and HTMX, and runs with Docker Compose.
+
+**Modules:** Dashboard · Inventory · Sales · Finance · Administration
+
+**Quick start:** copy `.env.example` to `.env`, then run `docker compose up -d --build` (details below, in Portuguese).
+
 Sistema de gestão empresarial (ERP) simplificado, desenvolvido para auxiliar pequenas empresas no controle de estoque, vendas e financeiro.
 
 ## 🚀 Tecnologias Utilizadas
@@ -41,49 +49,28 @@ Para rodar o projeto, você precisa ter instalado:
 ## ⚙️ Configuração e Execução
 
 1. **Clone o repositório:**
+
    ```bash
-   git clone https://github.com/seu-usuario/atena.git
+   git clone https://github.com/PedroMarineli/atena.git
    cd atena
    ```
 
 2. **Configure as variáveis de ambiente:**
+
    Crie um arquivo `.env` na raiz do projeto baseando-se no exemplo:
+
    ```bash
    cp .env.example .env
    ```
+
    Edite o arquivo `.env` com suas configurações (ex: credenciais do banco).
 
 3. **Suba os containers com Docker Compose:**
+
    ```bash
    docker-compose up -d --build
    ```
 
 4. **Acesse a aplicação:**
+
    O sistema estará disponível em: [http://localhost:8888](http://localhost:8888)
-
-## 🐳 Comandos Úteis
-
-- **Criar superusuário (Admin):**
-  ```bash
-  docker-compose exec atena-django python manage.py createsuperuser
-  ```
-
-- **Rodar migrações manualmente (se necessário):**
-  ```bash
-  docker-compose exec atena-django python manage.py migrate
-  ```
-
-- **Ver logs da aplicação:**
-  ```bash
-  docker-compose logs -f atena-django
-  ```
-
-## 🧪 Estrutura do Projeto
-
-- `core/`: Configurações principais do Django.
-- `dashboard/`: Lógica da página inicial e templates comuns.
-- `inventory/`: Modelos e views de produtos e estoque.
-- `sales/`: Lógica de vendas e clientes.
-- `finance/`: Controle financeiro.
-- `templates/`: Templates HTML globais e parciais.
-- `docker-compose.yml`: Orquestração dos containers.
