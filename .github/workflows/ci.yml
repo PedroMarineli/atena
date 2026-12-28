@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: Django checks & tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: ${{ vars.CI_POSTGRES_DB || 'atena_test' }}
+          POSTGRES_USER: ${{ vars.CI_POSTGRES_USER || 'atena_test' }}
+          POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD || 'ci-ephemeral-password' }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SECRET_KEY: ${{ secrets.CI_SECRET_KEY || 'django-insecure-ci-ephemeral-key' }}
+      DEBUG: "True"
+      ALLOWED_HOSTS: "127.0.0.1,localhost"
+      DATABASE_URL: postgres://${{ vars.CI_POSTGRES_USER || 'atena_test' }}:${{ secrets.CI_POSTGRES_PASSWORD || 'ci-ephemeral-password' }}@localhost:5432/${{ vars.CI_POSTGRES_DB || 'atena_test' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Django system checks
+        run: python manage.py check
+
+      - name: Run Django test suite
+        run: python manage.py test --verbosity 2
