@@ -1,7 +1,8 @@
+from decimal import Decimal
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from inventory.models import Product, Supplier
+from inventory.models import Product, Service, Supplier
 from sales.models import Sale, SaleItem, Customer
 from finance.models import Transaction
 
@@ -78,5 +79,13 @@ class SaleFlowTests(TestCase):
         self.assertTrue(any('Estoque insuficiente' in str(m) for m in messages))
 
     def test_sale_item_subtotal(self):
-        item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=3, price=29.99)
-        self.assertEqual(item.subtotal, 3 * 29.99)
+        item = SaleItem.objects.create(sale=self.sale, product=self.product, quantity=3, price=Decimal('29.99'))
+        self.assertEqual(item.subtotal, Decimal('89.97'))
+
+        item.refresh_from_db()
+        self.assertEqual(item.subtotal, Decimal('89.97'))
+
+    def test_sale_item_subtotal_service(self):
+        service = Service.objects.create(name='Test Service', price=Decimal('150.50'), supplier=self.supplier)
+        item = SaleItem.objects.create(sale=self.sale, service=service, quantity=2, price=Decimal('150.50'))
+        self.assertEqual(item.subtotal, Decimal('301.00'))
