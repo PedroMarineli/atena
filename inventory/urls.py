@@ -10,7 +10,6 @@ urlpatterns = [
     path('categories/create/', views.category_create, name='category_create'),
     path('categories/<int:pk>/update/', views.category_update, name='category_update'),
     path('categories/<int:pk>/delete/', views.category_delete, name='category_delete'),
-    path('start_item_list_section/', views.item_list, name='start_item_list_section'), # dummy to mark end of inserted block if needed, or just insert before products
     path('products/', views.item_list, name='item_list'),
     path('services/', views.service_list, name='service_list'),
     path('create/', views.item_create, name='item_create'),
